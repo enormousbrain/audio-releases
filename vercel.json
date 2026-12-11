@@ -1,0 +1,31 @@
+{
+  "framework": null,
+  "buildCommand": "node scripts/prepare-web.mjs",
+  "installCommand": "",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/vocal-playground",
+      "destination": "/vocal-playground/index.html"
+    },
+    {
+      "source": "/vocal-playground/",
+      "destination": "/vocal-playground/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/vocal-playground/:path*",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "microphone=(self)"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ]
+}

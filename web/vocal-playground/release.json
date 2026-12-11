@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "product": "vocal-playground",
+  "sourceRepository": "enormousbrain/vocal-playground",
+  "sourceCommit": "78871e724c6e243f1f7ce4e5c20e1f029292953c",
+  "entry": "index.html",
+  "requiredFiles": [
+    "index.html",
+    "app.js",
+    "demo.js",
+    "keyboard.js",
+    "render.js",
+    "roll.css",
+    "roll.js",
+    "score.js",
+    "settings.js",
+    "style.css",
+    "takes.js",
+    "vocoder.js",
+    "worker.js",
+    "workspace.js",
+    "audio/README.md",
+    "dsp/pitch-dsp.js",
+    "dsp/synth-dsp.js",
+    "dsp/correction-dsp.js",
+    "dsp/note-anchor.js",
+    "images/the-first-part.jpg",
+    "audio/the-first-part-dry-vocal.wav"
+  ],
+  "publicDemo": {
+    "path": "audio/the-first-part-dry-vocal.wav",
+    "url": "https://raw.githubusercontent.com/jessebarrueta/lil-bot/6e65efc2f820aaa6767178c459f41e4e393b349e/dist/amps/vocals/audio/the-first-part-dry-vocal.wav",
+    "sha256": "28b95253b25427d4289923587ca9aa69759c7188231da03a2811bdb3fe03d30b",
+    "bytes": 5810128
+  }
+}

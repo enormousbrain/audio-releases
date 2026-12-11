@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eee8dc">
+  <meta name="description" content="A small studio for a bigger vocal sound. Tune your voice, blend in a synth, and export a WAV — all in your browser.">
+  <title>Vocal Playground Studio · Enormous Brain</title>
+<link rel="canonical" href="https://enormousbrain.com/vocal-playground/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Enormous Brain">
+<meta property="og:title" content="Vocal Playground — Enormous Brain">
+<meta property="og:description" content="Your voice, a little otherworldly. Tune a recorded vocal, shape a synth or vocoder sound, and export a WAV from this small browser studio.">
+<meta property="og:url" content="https://enormousbrain.com/vocal-playground/">
+<meta property="og:image" content="https://enormousbrain.com/img/social/vocal-playground-20261210.jpg">
+<meta property="og:image:secure_url" content="https://enormousbrain.com/img/social/vocal-playground-20261210.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Vocal Playground Studio with The First Part vocal waveform, playback controls, five sound presets, tuning, and a synth and vocoder section.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Vocal Playground — Enormous Brain">
+<meta name="twitter:description" content="Your voice, a little otherworldly. Tune a recorded vocal, shape a synth or vocoder sound, and export a WAV from this small browser studio.">
+<meta name="twitter:image" content="https://enormousbrain.com/img/social/vocal-playground-20261210.jpg">
+<meta name="twitter:image:alt" content="Vocal Playground Studio with The First Part vocal waveform, playback controls, five sound presets, tuning, and a synth and vocoder section.">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./roll.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="https://enormousbrain.com/" aria-label="Enormous Brain home"><span class="brand-mark" aria-hidden="true">eb.</span><span>enormous brain <small class="brand-byline">Jesse Barrueta</small></span></a>
+    <nav class="project-nav" aria-label="Enormous Brain projects"><a class="back-link" href="https://enormousbrain.com/#Vocal-Playground">About the project</a><a class="back-link" href="https://enormousbrain.com/amp-playground/">Amp Playground</a><a class="back-link" href="https://enormousbrain.com/organism/">Organism</a></nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div><p class="eyebrow">A SMALL STUDIO FOR A BIGGER SOUND</p><h1>Your voice. <em>A little otherworldly.</em></h1></div>
+      <p>Find a sound, make it yours. <br>Tuning, synth &amp; vocoder.</p>
+    </div>
+    <section class="console" aria-label="Vocal Playground Studio">
+      <div class="console-header">
+        <div class="product-name"><span class="orange-dot" aria-hidden="true"></span><h2>Vocal Playground <span>Studio</span></h2></div>
+        <span class="edition">BROWSER STUDIO · 03</span>
+      </div>
+      <nav class="studio-nav" aria-label="Studio workspace"><button type="button" data-workspace="takes" aria-pressed="true">Takes</button><button type="button" data-workspace="sound" aria-pressed="false">Sound</button><button type="button" data-workspace="notes" aria-pressed="false">Notes</button><button type="button" id="workspace-share">Export</button></nav><div class="source-section" id="takes-panel">
+        <div class="source-info" id="take-library">
+          <p class="eyebrow">01 / THE TAKE</p>
+          <label class="drop-zone" id="drop-zone" for="audio-file">
+            <span class="upload-icon" aria-hidden="true">↥</span>
+            <strong id="source-name">Drop in your dry vocal</strong>
+            <span id="source-detail">or choose an audio file</span>
+          </label>
+          <input class="file-input" id="audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg" aria-label="Choose a vocal audio file">
+          <div class="take-actions"><button id="record-take" type="button">● Record</button><button id="save-project" type="button" disabled>Save take</button></div><label class="saved-take-label">Saved takes <select id="saved-takes"><option value="">Choose a saved take</option></select></label><div class="take-actions"><button id="open-project" type="button" disabled>Open</button><button id="delete-project" type="button" disabled>Remove</button></div><p id="take-message" role="status" class="control-hint">Takes can be saved locally in this browser.</p><p class="source-help">Mono or stereo · up to 3 min / 64 MB. <br>Your files stay on your device.</p>
+          <button class="text-button demo-button" id="demo" type="button">Try this vocal stem ↗</button>
+          <a class="song-card" id="demo-song" href="https://open.spotify.com/track/5faPVvDqpZP1p2FJg2kgNv" target="_blank" rel="noopener noreferrer" aria-label="Listen to The First Part by Jesse from the Future on Spotify (opens a new tab)">
+            <img src="./images/the-first-part.jpg" width="64" height="64" alt="The First Part album cover" decoding="async">
+            <span class="song-copy"><strong>The First Part</strong><span>Jesse from the Future</span><span class="spotify-link">Listen on Spotify ↗</span></span>
+          </a>
+          <p class="demo-caption">30-second dry vocal · one voice</p>
+        </div>
+        <div class="player">
+          <div class="player-heading"><span id="clip-label">YOUR TAKE GOES HERE</span><span id="clip-info">LOCAL AUDIO</span></div>
+          <div class="waveform"><canvas id="waveform" aria-hidden="true"></canvas><div id="waveform-empty">A voice. A preset. A new possibility.</div></div>
+          <label class="sr-only" for="seek">Playback position</label>
+          <input type="range" id="seek" min="0" max="1" step="0.01" value="0" disabled>
+          <div class="transport">
+            <button id="play" class="play-button" type="button" title="Play / pause (Space)" aria-keyshortcuts="Space" disabled><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Play</span></button>
+            <span class="time"><span id="position">0:00</span> / <span id="duration">0:00</span></span>
+            <label class="check"><input id="loop" type="checkbox" checked> Loop</label>
+            <label class="compare check"><input id="original" type="checkbox" disabled> Hear original</label>
+          </div>
+          <div class="status-line"><span id="status" role="status" aria-live="polite">Try the featured vocal, or drop in your own dry take.</span><button id="render" class="text-button" type="button" hidden>Retry render</button></div>
+          <progress id="progress" value="0" max="1" aria-label="Processing audio" hidden></progress>
+          <div class="backing-bar" id="backing-bar">
+            <div class="backing-head">
+              <span class="backing-title">Backing track</span>
+              <span id="backing-name" class="backing-name">None</span>
+              <button id="backing-choose" class="text-button" type="button">Add file</button>
+              <button id="backing-remove" class="text-button" type="button" hidden>Remove</button>
+              <input id="backing-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff,.flac,.ogg" hidden>
+            </div>
+            <div class="backing-controls" id="backing-controls" hidden>
+              <label class="check"><input id="backing-mute" type="checkbox"> Mute</label>
+              <label class="backing-slider">Level <input id="backing-volume" type="range" min="0" max="100" step="1" value="75"><output id="backing-volume-value">75%</output></label>
+              <label class="backing-slider">Vocal sync <input id="backing-offset" type="range" min="-250" max="250" step="5" value="0"><output id="backing-offset-value">0 ms</output></label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sound-section" id="sound-panel">
+        <div class="section-label"><p class="eyebrow">02 / FIND YOUR SOUND</p><span id="preset-label">SOFT FOCUS</span></div>
+        <div id="presets" class="presets" aria-label="Sound presets"></div>
+        <p id="preset-description" class="preset-description">Gentle correction. Your voice stays in front.</p>
+        <div class="modules">
+          <section class="module tuning">
+            <div class="module-title"><h3><span class="module-icon" aria-hidden="true">↗</span> Tune</h3><label class="check"><input id="tune" type="checkbox" checked> On</label></div>
+            <div class="control"><div class="control-label"><label for="amount">Tune intensity</label><output for="amount" id="amount-value">16.25%</output></div><input type="range" id="amount" min="0" max="100" step="0.25" value="16.25"><div class="range-captions"><span>Natural (0–25%)</span><span>Hard lock</span></div></div>
+            <div class="control"><div class="control-label"><label for="retune">Retune speed</label><output for="retune" id="retune-value">90 ms</output></div><input type="range" id="retune" min="5" max="300" step="1" value="90"><div class="range-captions"><span>Hard snap</span><span>Gentle drift</span></div></div>
+            <p id="tune-response" class="control-hint">Natural range · 25% reaches full gentle correction.</p>
+            <div class="anchor-control"><label for="anchor">Pitch target</label><select id="anchor" aria-describedby="anchor-hint"></select></div>
+            <div id="anchor-window-control" class="control" hidden><div class="control-label"><label for="anchorWindow">Opening window</label><output for="anchorWindow" id="anchorWindow-value">100 ms</output></div><input type="range" id="anchorWindow" min="40" max="300" step="10" value="100" aria-describedby="anchor-window-hint"><p id="anchor-window-hint" class="control-hint">How much of the opening vowel chooses the note. Longer windows can include an early scoop.</p></div>
+            <p id="anchor-hint" class="control-hint">Follow pitch throughout the take, including slides and runs.</p>
+          </section>
+          <section class="module synthesis">
+            <div class="module-title"><h3><span class="module-icon" aria-hidden="true">∿</span> Synth</h3><label class="check"><input type="checkbox" id="vocoder"> Vocoder</label></div>
+            <div class="control"><div class="control-label"><label for="mix" id="blend-label">Synth blend</label><output for="mix" id="mix-value">0%</output></div><input type="range" id="mix" min="0" max="100" step="1" value="0"><div class="range-captions"><span>Tuned voice</span><span id="blend-end">Pure synth</span></div></div>
+            <div id="plain-synth">
+            <fieldset class="characters"><legend>Character</legend><div id="characters"></div></fieldset>
+            <div class="envelope-controls">
+              <div class="control"><div class="control-label"><label for="hold">Note hold</label><output for="hold" id="hold-value">80 ms</output></div><input id="hold" type="range" min="0" max="1000" step="10" value="80"></div>
+              <div class="control"><div class="control-label"><label for="release">Release</label><output for="release" id="release-value">160 ms</output></div><input id="release" type="range" min="20" max="1200" step="5" value="160"></div>
+            </div>
+            <p class="control-hint">Hold bridges gaps. Release lets the last note fade. Turn on Vocoder to shape the synth into words. Open Notes to compose its melody.</p>
+            </div>
+            <div id="robot" hidden>
+              <div class="anchor-control"><label for="carrier">Play notes from</label><select id="carrier"><option value="voice">Tuned voice</option><option value="roll">Piano roll</option></select></div>
+              <div class="control"><div class="control-label"><label for="consonants">Consonant clarity</label><output id="consonants-value" for="consonants">70%</output></div><input id="consonants" type="range" min="0" max="100" value="70"></div>
+              <p class="control-hint">Your vocal shapes the vowels and consonants. At 100% blend you hear only the vocoder. Raise clarity to bring out sounds like S and T.</p>
+            </div>
+          </section>
+        </div>
+        <section class="notes-section" aria-labelledby="notes-heading">
+          <div class="notes-heading"><h3 id="notes-heading">Keep it in key</h3><div class="key-selectors"><label for="root">Key</label><select id="root"></select><label class="sr-only" for="scale">Scale</label><select id="scale"></select></div></div>
+          <div class="keyboard" id="keyboard" aria-label="Allowed notes"></div>
+          <div class="note-footer"><span>Tap a note to allow or exclude it.</span><span class="note-reading"><i class="input-dot"></i> Input <strong id="input-note">—</strong><i class="target-dot"></i> Target <strong id="target-note">—</strong></span></div>
+          <p id="no-notes" class="warning" hidden>No notes selected. Tuning is bypassed; the synth follows your original pitch.</p>
+        </section>
+        <details class="fine-tune"><summary>Make it yours <span>BRIGHTNESS · OCTAVE · OUTPUT</span></summary><div class="fine-controls">
+          <div class="control"><div class="control-label"><label for="brightness">Synth brightness</label><output for="brightness" id="brightness-value">45%</output></div><input type="range" id="brightness" min="0" max="100" step="1" value="45"></div>
+          <div class="octave-control"><label for="octave">Synth octave</label><select id="octave"><option value="-1">One below · −12</option><option value="0" selected>Same as voice</option><option value="1">One above · +12</option></select></div>
+          <div class="control"><div class="control-label"><label for="output">Output</label><output for="output" id="output-value">0 dB</output></div><input type="range" id="output" min="-24" max="6" step="0.5" value="0"></div>
+        </div></details>
+      </div>
+      <div id="notes-panel" class="workspace-notes" hidden>        <section id="roll" aria-labelledby="roll-title">
+          <div class="roll-bar"><h3 id="roll-title">Piano roll</h3><span>VOCODER NOTES</span><button id="roll-play" type="button">Play take</button></div>
+          <div class="roll-mode"><span id="roll-mode-status">Notes are editable independently of your sound.</span><button type="button" id="use-roll">Use notes for vocoder</button></div><p id="roll-intro">Load a vocal to start writing notes.</p>
+          <div id="score-editor" hidden>
+            <div class="roll-bar">
+              <button id="trace">Trace melody</button><button id="chord">Try a chord</button><button id="undo">Undo</button><button id="roll-left" type="button" aria-label="Move earlier">←</button><button id="roll-right" type="button" aria-label="Move later">→</button><button id="roll-up" type="button" aria-label="Raise pitch">↑</button><button id="roll-down" type="button" aria-label="Lower pitch">↓</button><button id="clear-roll">Clear</button>
+              <button id="save-roll">Export notes JSON</button><button id="open-roll">Import notes JSON</button><input id="score-file" type="file" accept=".json" hidden>
+            </div>
+            <div class="roll-bar grid-tools">
+              <div class="roll-tools" role="group" aria-label="Piano roll tools">
+                <button type="button" class="tool-btn active" data-tool="pencil" aria-pressed="true" title="Draw new notes, resize ends, double-click note to delete">✎ Draw</button>
+                <button type="button" class="tool-btn" data-tool="hand" aria-pressed="false" title="Move notes, resize ends, drag empty space to pan">✋ Move</button>
+                <button type="button" class="tool-btn" data-tool="scissors" aria-pressed="false" title="Split a note into two pieces">✂ Cut</button>
+              </div>
+              <label>BPM <input id="bpm" type="number" min="30" max="300" value="120"></label>
+              <label>Snap <select id="snap"><option value="0">Free</option><option value="1">¼</option><option value="2" selected>⅛</option><option value="4">1/16</option></select></label>
+              <label>Zoom <select id="zoom"><option value="40">Wide</option><option value="100" selected>Normal</option><option value="240">Close</option></select></label>
+              <label class="check"><input id="glide-toggle" type="checkbox"> Glide</label>
+              <label id="glide-control" hidden>Glide <input id="glide" type="range" min="10" max="500" step="10" value="120"><output id="glide-value">120 ms</output></label>
+              <label><input id="pan" type="checkbox"> Scroll by touch</label>
+            </div>
+            <div id="roll-minimap-wrap" aria-label="Song minimap. Drag to scroll the piano roll."><canvas id="roll-minimap"></canvas></div>
+            <div id="roll-scroll" tabindex="0" aria-label="Piano roll grid. Use the note editor below for keyboard entry.">
+              <div id="roll-world"><div id="ruler"><span>SEC</span><canvas></canvas></div><div id="lanes"></div><div id="blocks"></div><div id="cut-guide" hidden></div><div id="cursor"></div></div>
+            </div>
+            <div class="roll-bar edit-tools">
+              <label>Note <select id="selected"></select></label>
+              <label>Pitch <select id="roll-pitch"></select></label>
+              <label>Start (s) <input id="roll-start" type="number" min="0" step=".01"></label>
+              <label>Length (s) <input id="roll-length" type="number" min=".02" step=".01"></label>
+              <button id="apply-note">Add note</button><button id="delete-note">Delete</button>
+            </div>
+            <p id="roll-message" role="status" aria-live="polite"></p>
+            <p id="roll-tool-hint">Draw: drag to write notes, drag either end to resize, double-click a note to delete. Switch to Move or Cut above.</p>
+            <p>Export notes to use them on iPhone or in the desktop plug-in. Save the take from Takes to recall its audio, settings and notes in this browser. Trace melody and Try a chord replace the notes. Undo brings them back.</p>
+          </div>
+        </section>
+</div><div class="console-footer" id="export-panel"><div><strong id="export-label">Take your sound with you.</strong><span id="export-detail">Rendered WAV · original length · 16-bit PCM</span></div><div class="export-actions"><button class="export-button secondary" id="download-mix" type="button" hidden disabled>Download Full Mix WAV <span aria-hidden="true">↧</span></button><button class="export-button" id="download" type="button" disabled>Download WAV <span aria-hidden="true">↧</span></button></div></div>
+    </section>
+    <footer class="page-footer"><p><strong>Made for recorded vocals.</strong> Work on a clean, single voice before adding reverb or other effects. A full mix or layered vocals will confuse pitch tracking.</p><p><strong>Small studio. Still an alpha.</strong> Larger pitch changes can alter vowel tone; formant preservation and live microphone mode are future work.</p></footer>
+    <noscript>This studio needs JavaScript to process audio on your device.</noscript>
+  </main>
+</body>
+</html>
