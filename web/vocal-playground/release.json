@@ -25,12 +25,18 @@
     "dsp/correction-dsp.js",
     "dsp/note-anchor.js",
     "images/the-first-part.jpg",
-    "audio/the-first-part-dry-vocal.wav"
+    "audio/the-first-part-dry-vocal.wav",
+    "eb-logo.svg"
   ],
   "publicDemo": {
     "path": "audio/the-first-part-dry-vocal.wav",
     "url": "https://raw.githubusercontent.com/jessebarrueta/lil-bot/6e65efc2f820aaa6767178c459f41e4e393b349e/dist/amps/vocals/audio/the-first-part-dry-vocal.wav",
     "sha256": "28b95253b25427d4289923587ca9aa69759c7188231da03a2811bdb3fe03d30b",
     "bytes": 5810128
+  },
+  "branding": {
+    "sourceRepository": "enormousbrain/vocal-playground",
+    "sourceCommit": "b54b9c9ca5f8a6f152b57c67b341be599c0e92ab",
+    "note": "Brand-only overlay; existing sourceCommit continues to identify the pinned audio release."
   }
 }
