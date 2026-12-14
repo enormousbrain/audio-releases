@@ -28,3 +28,6 @@
 @media(max-width:620px){.workspace-notes{padding:0 12px}.studio-nav{padding:6px;gap:4px}.studio-nav button{padding:8px 5px;min-height:44px}.player-only{padding:12px}.player-only .waveform{height:48px}.saved-take-label select{font-size:16px}}
 
 .brand-byline{display:block;font-size:9px;letter-spacing:0;font-weight:500;color:var(--muted);margin-top:2px}.project-nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}@media(max-width:620px){.project-nav{gap:6px;max-width:50%}.project-nav a{font-size:10px}}
+
+/* Enormous Brain shared identity — release-shell branding only. */
+.site-header .brand-mark{display:block;flex:0 0 auto;width:38px;height:38px;border-radius:8px;background: url('./eb-logo.svg') center / contain no-repeat;color:transparent;}
