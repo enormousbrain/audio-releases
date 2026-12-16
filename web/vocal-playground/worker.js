@@ -12,7 +12,7 @@ self.onmessage = async ({ data }) => {
   const identity = { id: data.id, sourceId: data.sourceId };
   try {
     const result = await renderVocal(current.channels, current.sampleRate, data.settings, {
-      score: data.score,
+      score: data.score, pitchEdits: data.pitchEdits,
       cancelled: () => generation !== token,
       progress: value => { if (generation === token) self.postMessage({ type: 'progress', ...identity, value }); },
     });

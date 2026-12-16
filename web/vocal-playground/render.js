@@ -1,3 +1,5 @@
+import { PitchCorrection } from './dsp/correction-dsp.js';
+import { midiFromHz, validatePitchEdits, graphicalShift } from './pitch-edit.js';
 import { PitchShifter } from './dsp/pitch-dsp.js';
 import { GuitarSynth } from './dsp/synth-dsp.js';
 import { dspSettings, normalizeSettings, MAX_SECONDS } from './settings.js';
@@ -6,7 +8,7 @@ import { vocode } from './vocoder.js';
 
 // The worker renders a whole recorded phrase. Buffering is removed from the
 // result, so preview, original comparison and exported WAV share the timeline.
-export async function renderVocal(channels, sampleRate, settings, { score = null, cancelled = () => false,
+export async function renderVocal(channels, sampleRate, settings, { score = null, pitchEdits = [], cancelled = () => false,
   progress = () => {}, yieldControl = () => new Promise(resolve => setTimeout(resolve, 0)) } = {}) {
   if (!Array.isArray(channels) || channels.length < 1 || channels.length > 2
       || !channels.every(c => c instanceof Float32Array && c.length === channels[0].length)
@@ -18,6 +20,23 @@ export async function renderVocal(channels, sampleRate, settings, { score = null
   const params = dspSettings(settings);
   const length = channels[0].length, latency = pitch.latencyFrames, quantum = 128;
   settings = normalizeSettings(settings);
+  validatePitchEdits(pitchEdits,length/sampleRate);
+  const editing = settings.tune && pitchEdits.some(r=>r.active);
+  const pitchTrace = [];
+  const traceTime = frame => Math.max(0, (frame - 1)/sampleRate - .013);
+  if (editing) {
+    // Offline lookahead keeps the raw contour aligned to the analysis-window centre.
+    const detector = new PitchCorrection(sampleRate,{vocal:true});
+    detector.setMonitorEnabled(true);
+    const hop=Math.max(1,Math.round(sampleRate/100));
+    for(let i=0;i<length;i++) {
+      detector.process(channels[0][i],(channels[1]||channels[0])[i],0);
+      if((i+1)%hop===0 && i/sampleRate>=.013)
+        pitchTrace.push({time:traceTime(i+1),midi:midiFromHz(detector.frequency)});
+      if(i%16384===0){if(cancelled())return null;await yieldControl();}
+    }
+  }
+  let nextTrace=0;
   const robot = settings.vocoder && params.blend > 0;
   if (robot && score !== null) validateScore(score, length/sampleRate);
   const frequencies = robot && !score ? new Float32Array(Math.ceil(length/quantum)) : null;
@@ -37,7 +56,13 @@ export async function renderVocal(channels, sampleRate, settings, { score = null
   for (let offset = 0; offset < length + latency; offset += quantum) {
     if (cancelled()) return null;
     input.forEach((ch, n) => { ch.fill(0); if (offset < length) ch.set(channels[n].subarray(offset, Math.min(length, offset + quantum))); });
-    pitch.process(input, tuned, params.pitch, rawRatios);
+    const time=Math.max(0,(offset+quantum/2-latency/2)/sampleRate);
+    const shift=editing ? graphicalShift(pitchEdits,pitchTrace,time) : null;
+    pitch.process(input, tuned, shift===null ? params.pitch : {...params.pitch,graphicalShift:shift}, rawRatios);
+    if(!editing && offset>=nextTrace && offset<length) {
+      if(offset/sampleRate>=.013) pitchTrace.push({time:traceTime(offset+quantum),midi:midiFromHz(pitch.pitchReading().frequency)});
+      nextTrace+=sampleRate/100;
+    }
     for (let i = 0; i < quantum; i++) {
       delayedRatios[i] = ratioRing[ringPos];
       ratioRing[ringPos] = rawRatios[i];
@@ -85,7 +110,7 @@ export async function renderVocal(channels, sampleRate, settings, { score = null
   }
   if (cancelled()) return null;
   progress(1);
-  return { channels: result, sampleRate, peak, readings, latencyFrames: latency };
+  return { channels: result, sampleRate, peak, readings, pitchTrace, latencyFrames: latency };
 }
 
 export function encodeWav(channels, rate) {

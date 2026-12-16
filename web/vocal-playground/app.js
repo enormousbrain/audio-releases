@@ -6,6 +6,8 @@ import { encodeWav } from './render.js';
 import { DEMO, decodeDemo } from './demo.js';
 import { isPlaybackShortcut } from './keyboard.js';
 import { pianoRoll } from './roll.js';
+import { pitchEditor } from './pitch-editor.js';
+import { validatePitchEdits } from './pitch-edit.js';
 
 const $ = id => document.getElementById(id);
 const storageKey = 'enormousbrain.vocal-studio.v2';
@@ -26,6 +28,7 @@ const roll = pianoRoll(changed, at => {
   if (playing) playAt(at).catch(playFailed);
   else { position=at; draw(); }
 },()=>settings.glide);
+const pitchGraph = pitchEditor(changed, at=>{if(playing)playAt(at).catch(playFailed);else{position=at;draw();}});
 const usingRoll = () => settings.vocoder && $('carrier').value === 'roll';
 try{$('carrier').value=localStorage.getItem(storageKey+'.carrier')==='roll'?'roll':'voice';}catch{}
 
@@ -60,7 +63,7 @@ function renderWorker() {
     try {
       processed = audioBuffer(data.channels, data.sampleRate);
       readings = data.readings; peak = data.peak; busy = false; stale = false;
-      roll.analyze(readings);
+      roll.analyze(readings); pitchGraph.analyze(data.pitchTrace);
       if (playing && !$('original').checked) playAt(currentPosition()).catch(playFailed);
       status(peak > 1 ? 'The output is clipping. Open Make it yours and lower Output before exporting.'
         : usingRoll() && !roll.notes().length ? 'Empty piano roll. Add notes below to hear the vocoder.'
@@ -91,7 +94,7 @@ function beginRender() {
   updateAvailability();
   try {
     if (!worker) sendSource();
-    renderWorker().postMessage({ type: 'render', sourceId, id: requestId, settings, score: usingRoll() ? roll.notes() : null });
+    renderWorker().postMessage({ type: 'render', sourceId, id: requestId, settings, score: usingRoll() ? roll.notes() : null, pitchEdits:pitchGraph.edits() });
   } catch (error) { renderFailed(error.message); }
 }
 function changed() {
@@ -121,7 +124,7 @@ function updateSettings() {
   $('blend-end').textContent = settings.vocoder ? 'Pure vocoder' : 'Pure synth';
   $('brightness').disabled = settings.vocoder;
   $('octave').disabled = usingRoll();
-  $('no-notes').textContent = usingRoll() ? 'Tuning is bypassed. The vocoder still plays the piano roll.'
+  $('no-notes').textContent = pitchGraph.edits().length ? 'No scale notes selected. Manual pitch edits still apply.' : usingRoll() ? 'Tuning is bypassed. The vocoder still plays the piano roll.'
     : 'No notes selected. Tuning is bypassed. The synth follows your original pitch.';
   for (const id of ['root', 'scale', 'octave', 'anchor']) $(id).value = settings[id];
   const mask = noteMask(settings);
@@ -156,6 +159,7 @@ function updateAvailability() {
   $('open-project').disabled=$('delete-project').disabled=!$('saved-takes').value||projectBusy||!!recorder||recordingPending;
   $('record-take').disabled=projectBusy||recordingPending||loading;
   $('play').disabled = !source || loading || (!processed && !$('original').checked);
+  pitchGraph.sync(settings.tune,$('original').checked);
   roll.sync(usingRoll(),!stale && !busy, playing, settings.mix, $('original').checked);
   $('original').disabled = !source || loading;
   $('seek').disabled = !source || loading;
@@ -195,7 +199,7 @@ function beginImport() {
   pause(); clearTimeout(renderTimer); worker?.postMessage({ type: 'cancel' });
   requestId++; sourceId++; source = null; processed = null; readings = []; wave = []; peak = 0;
   position = 0; loading = true; busy = false; stale = true; $('original').checked = false;
-  roll.load(0);
+  roll.load(0);pitchGraph.load(0);
   $('source-name').textContent = 'Opening your take…'; $('source-detail').textContent = 'Decoding audio locally';
   $('clip-label').textContent = 'OPENING AUDIO'; $('clip-info').textContent = 'LOCAL AUDIO';
   status('Opening audio on this device…'); updateAvailability(); clearNotes(); draw();
@@ -217,7 +221,7 @@ function finishImport(buffer, name, kind, token) {
     }
     return maximum;
   });
-  roll.load(source.duration,wave);
+  roll.load(source.duration,wave);pitchGraph.load(source.duration);
   try { sendSource(); beginRender(); } catch (error) { renderFailed(error.message); }
   setWorkspace('sound');updateAvailability(); draw();
 }
@@ -367,7 +371,7 @@ function draw() {
   $('seek').value = at; sliderFill($('seek'));
   $('position').textContent = clock(at); $('seek').setAttribute('aria-valuetext', `${clock(at)} of ${clock(source?.duration || 0)}`);
   displayNotes(at);
-  roll.playhead(at,playing);
+  roll.playhead(at,playing);pitchGraph.playhead(at,playing);
 }
 function animate() { if (playing) draw(); requestAnimationFrame(animate); }
 
@@ -502,11 +506,11 @@ $('backing-offset')?.addEventListener('input', () => {
 });
 // Workspace selection is independent of the carrier. Entering Notes never silently changes the sound.
 function setWorkspace(value){
- workspace=['takes','sound','notes'].includes(value)?value:'takes';
+ workspace=['takes','sound','pitch','notes'].includes(value)?value:'takes';
  $('take-library').hidden=workspace!=='takes';$('takes-panel').classList.toggle('player-only',workspace!=='takes');
- $('sound-panel').hidden=workspace!=='sound';$('notes-panel').hidden=workspace!=='notes';
+ $('sound-panel').hidden=workspace!=='sound';$('notes-panel').hidden=workspace!=='notes';$('pitch-panel').hidden=workspace!=='pitch';
  for(const b of document.querySelectorAll('[data-workspace]'))b.setAttribute('aria-pressed',String(b.dataset.workspace===workspace));
- if(workspace==='notes')roll.layout();
+ if(workspace==='notes')roll.layout();if(workspace==='pitch')pitchGraph.layout();
  draw();
 }
 for(const b of document.querySelectorAll('[data-workspace]'))b.onclick=()=>setWorkspace(b.dataset.workspace);
@@ -526,7 +530,7 @@ $('save-project').onclick=async()=>{
  projectBusy=true;updateAvailability();
  try{
  const id=currentTakeId||crypto.randomUUID();
- await takes.save({version:1,id,name:filename,saved:Date.now(),source:packAudio(source),backing:packAudio(backing),backingName,backingVolume,backingMuted,backingOffsetMs,settings:normalizeSettings(settings),carrier:$('carrier').value,score:notesFile(roll.notes(),source.duration,settings.glide)});
+ await takes.save({version:1,id,name:filename,saved:Date.now(),source:packAudio(source),backing:packAudio(backing),backingName,backingVolume,backingMuted,backingOffsetMs,settings:normalizeSettings(settings),carrier:$('carrier').value,score:notesFile(roll.notes(),source.duration,settings.glide),pitchEdits:pitchGraph.edits()});
  currentTakeId=id;takeMessage('Saved '+filename+' on this device. Export WAV and notes for a portable copy.');await refreshTakes(id);
  }catch(e){takeMessage('Could not save take: '+e.message);}finally{projectBusy=false;updateAvailability();}
 };
@@ -535,10 +539,10 @@ $('open-project').onclick=async()=>{
  try{
  const saved=await takes.get(id);if(!saved||saved.version!==1)throw Error('Saved take not found.');
  const next=unpackAudio(audioContext(),saved.source,MAX_SECONDS),nextBacking=saved.backing?unpackAudio(audioContext(),saved.backing,600):null;
- const nextSettings=normalizeSettings(saved.settings),nextNotes=parseNotesFile(saved.score,next.duration,nextSettings.glide);
+ const nextSettings=normalizeSettings(saved.settings),nextNotes=parseNotesFile(saved.score,next.duration,nextSettings.glide), nextPitch=validatePitchEdits(saved.pitchEdits||[],next.duration);
  const token=beginImport();settings=nextSettings;$('carrier').value=saved.carrier==='roll'?'roll':'voice';
  backing=nextBacking;backingName=saved.backingName||'';backingVolume=Math.max(0,Math.min(1,Number(saved.backingVolume??.75)));backingMuted=!!saved.backingMuted;backingOffsetMs=Math.max(-250,Math.min(250,Number(saved.backingOffsetMs||0)));
- finishImport(next,saved.name,'local',token);roll.restore({version:1,notes:nextNotes});currentTakeId=id;changed();takeMessage('Opened '+saved.name+'.');
+ finishImport(next,saved.name,'local',token);roll.restore({version:1,notes:nextNotes});if(nextPitch.length)pitchGraph.restore(nextPitch);currentTakeId=id;changed();takeMessage('Opened '+saved.name+'.');
  }catch(e){takeMessage('Could not open take: '+e.message);}finally{projectBusy=false;updateAvailability();}
 };
 $('delete-project').onclick=async()=>{

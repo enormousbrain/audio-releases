@@ -23,10 +23,10 @@
 <meta name="twitter:description" content="Your voice, a little otherworldly. Tune a recorded vocal, shape a synth or vocoder sound, and export a WAV from this small browser studio.">
 <meta name="twitter:image" content="https://enormousbrain.com/img/social/vocal-playground-20261210.jpg">
 <meta name="twitter:image:alt" content="Vocal Playground Studio with The First Part vocal waveform, playback controls, five sound presets, tuning, and a synth and vocoder section.">
-  <link rel="icon" href="./eb-logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./style.css?v=eb2">
+  <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./roll.css">
   <script type="module" src="./app.js"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%201024%201024%22%3E%3Crect%20width%3D%221024%22%20height%3D%221024%22%20rx%3D%22216%22%20fill%3D%22%23f2ecdd%22%2F%3E%3Crect%20x%3D%22135%22%20y%3D%22226%22%20width%3D%22755%22%20height%3D%22573%22%20rx%3D%22185%22%20fill%3D%22%23252c29%22%2F%3E%3Crect%20x%3D%22317%22%20y%3D%22408%22%20width%3D%22131%22%20height%3D%22209%22%20rx%3D%2254%22%20fill%3D%22%23efeadd%22%2F%3E%3Crect%20x%3D%22577%22%20y%3D%22408%22%20width%3D%22131%22%20height%3D%22209%22%20rx%3D%2254%22%20fill%3D%22%23efeadd%22%2F%3E%3Crect%20x%3D%22421%22%20y%3D%22148%22%20width%3D%22183%22%20height%3D%22118%22%20rx%3D%2227%22%20fill%3D%22%23ec5935%22%2F%3E%3C%2Fsvg%3E" type="image/svg+xml">
 </head>
 <body>
   <header class="site-header">
@@ -43,7 +43,7 @@
         <div class="product-name"><span class="orange-dot" aria-hidden="true"></span><h2>Vocal Playground <span>Studio</span></h2></div>
         <span class="edition">BROWSER STUDIO · 03</span>
       </div>
-      <nav class="studio-nav" aria-label="Studio workspace"><button type="button" data-workspace="takes" aria-pressed="true">Takes</button><button type="button" data-workspace="sound" aria-pressed="false">Sound</button><button type="button" data-workspace="notes" aria-pressed="false">Notes</button><button type="button" id="workspace-share">Export</button></nav><div class="source-section" id="takes-panel">
+      <nav class="studio-nav" aria-label="Studio workspace"><button type="button" data-workspace="takes" aria-pressed="true">Takes</button><button type="button" data-workspace="sound" aria-pressed="false">Sound</button><button type="button" data-workspace="pitch" aria-pressed="false">Pitch</button><button type="button" data-workspace="notes" aria-pressed="false">Notes</button><button type="button" id="workspace-share">Export</button></nav><div class="source-section" id="takes-panel">
         <div class="source-info" id="take-library">
           <p class="eyebrow">01 / THE TAKE</p>
           <label class="drop-zone" id="drop-zone" for="audio-file">
@@ -133,6 +133,27 @@
           <div class="control"><div class="control-label"><label for="output">Output</label><output for="output" id="output-value">0 dB</output></div><input type="range" id="output" min="-24" max="6" step="0.5" value="0"></div>
         </div></details>
       </div>
+      <section id="pitch-panel" class="pitch-panel" hidden aria-labelledby="pitch-title">
+  <div class="pitch-heading"><h3 id="pitch-title">Recorded vocal pitch</h3><span id="pitch-state" role="status">Load or record a vocal to edit its pitch.</span></div>
+  <p id="pitch-bypass" role="status"></p>
+  <div class="pitch-toolbar">
+    <button id="pitch-draw-mode" type="button" aria-pressed="false">Draw curve</button>
+    <button id="pitch-undo" type="button">Undo</button><button id="pitch-redo" type="button">Redo</button>
+    <label>Zoom <select id="pitch-zoom"><option value="2">2 s</option><option value="4">4 s</option><option value="8" selected>8 s</option><option value="20">20 s</option><option value="60">60 s</option></select></label>
+    <label>Range <select id="pitch-register"><option value="24">C1 and up</option><option value="25">C♯1 and up</option><option value="26">D1 and up</option><option value="27">D♯1 and up</option><option value="28">E1 and up</option><option value="29">F1 and up</option><option value="30">F♯1 and up</option><option value="31">G1 and up</option><option value="32">G♯1 and up</option><option value="33">A1 and up</option><option value="34">A♯1 and up</option><option value="35">B1 and up</option><option value="36">C2 and up</option><option value="37">C♯2 and up</option><option value="38">D2 and up</option><option value="39">D♯2 and up</option><option value="40">E2 and up</option><option value="41">F2 and up</option><option value="42">F♯2 and up</option><option value="43">G2 and up</option><option value="44">G♯2 and up</option><option value="45">A2 and up</option><option value="46">A♯2 and up</option><option value="47">B2 and up</option><option value="48">C3 and up</option><option value="49">C♯3 and up</option><option value="50">D3 and up</option><option value="51">D♯3 and up</option><option value="52">E3 and up</option><option value="53">F3 and up</option><option value="54">F♯3 and up</option><option value="55">G3 and up</option><option value="56">G♯3 and up</option><option value="57">A3 and up</option><option value="58">A♯3 and up</option><option value="59">B3 and up</option><option value="60">C4 and up</option><option value="61">C♯4 and up</option><option value="62">D4 and up</option><option value="63">D♯4 and up</option><option value="64">E4 and up</option><option value="65">F4 and up</option><option value="66">F♯4 and up</option><option value="67">G4 and up</option><option value="68">G♯4 and up</option><option value="69">A4 and up</option><option value="70">A♯4 and up</option><option value="71">B4 and up</option><option value="72">C5 and up</option></select></label>
+  </div>
+  <canvas id="pitch-graph" aria-label="Detected notes and pitch curves. Select notes using the note list below."></canvas>
+  <div class="pitch-timeline"><input id="pitch-scroll" type="range" min="0" max="0" step=".01" value="0" aria-label="Pitch timeline position"><output id="pitch-window">0 — 0 s</output></div>
+  <div class="pitch-legend"><span><i></i> Detected pitch</span><span><i></i> Edited target</span></div>
+  <p id="pitch-draw-hint">Select a note in the graph or from the list to edit it.</p>
+  <label class="pitch-note-label">Note <select id="pitch-region"></select></label>
+  <div id="pitch-inspector" hidden>
+    <div class="pitch-controls"><label class="pitch-control">Target note<output id="pitch-target-value">—</output><input id="pitch-target" type="range" min="24" max="96" step="1" value="60"></label><label class="pitch-control">Strength<output id="pitch-strength-value">100%</output><input id="pitch-strength" type="range" min="0" max="100" step="1"></label><label class="pitch-control">Sustain stability<output id="pitch-sustain-value">0%</output><input id="pitch-sustain" type="range" min="0" max="100" step="1"></label><label class="pitch-control">Transition<output id="pitch-transition-value">45 ms</output><input id="pitch-transition" type="range" min="0" max="300" step="1"></label></div>
+    <details class="pitch-vibrato"><summary>Vibrato shaping</summary><div class="pitch-controls"><label class="pitch-control">Vibrato depth<output id="pitch-depth-value">0 cents</output><input id="pitch-depth" type="range" min="0" max="200" step="1"></label><label class="pitch-control">Vibrato rate<output id="pitch-rate-value">5 Hz</output><input id="pitch-rate" type="range" min="0.5" max="15" step="0.1"></label><label class="pitch-control">Fade in<output id="pitch-fadeIn-value">20%</output><input id="pitch-fadeIn" type="range" min="0" max="100" step="1"></label><label class="pitch-control">Fade out<output id="pitch-fadeOut-value">20%</output><input id="pitch-fadeOut" type="range" min="0" max="100" step="1"></label><label class="pitch-control">Start delay<output id="pitch-preDelay-value">0%</output><input id="pitch-preDelay" type="range" min="0" max="100" step="1"></label><label class="pitch-control">End delay<output id="pitch-postDelay-value">0%</output><input id="pitch-postDelay" type="range" min="0" max="100" step="1"></label></div></details>
+    <div class="pitch-toolbar"><button id="pitch-clear-curve" type="button">Clear drawn curve</button><button id="pitch-reset" type="button">Reset note to automatic</button></div>
+  </div>
+  <p class="control-hint">Strength blends correction toward the target. Sustain removes variation around the detected note center; transition eases in and out. Draw a curve to replace the note target. Edits affect the vocal, not the vocoder notes.</p>
+</section>
       <div id="notes-panel" class="workspace-notes" hidden>        <section id="roll" aria-labelledby="roll-title">
           <div class="roll-bar"><h3 id="roll-title">Piano roll</h3><span>VOCODER NOTES</span><button id="roll-play" type="button">Play take</button></div>
           <div class="roll-mode"><span id="roll-mode-status">Notes are editable independently of your sound.</span><button type="button" id="use-roll">Use notes for vocoder</button></div><p id="roll-intro">Load a vocal to start writing notes.</p>

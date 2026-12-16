@@ -28,6 +28,22 @@
 @media(max-width:620px){.workspace-notes{padding:0 12px}.studio-nav{padding:6px;gap:4px}.studio-nav button{padding:8px 5px;min-height:44px}.player-only{padding:12px}.player-only .waveform{height:48px}.saved-take-label select{font-size:16px}}
 
 .brand-byline{display:block;font-size:9px;letter-spacing:0;font-weight:500;color:var(--muted);margin-top:2px}.project-nav{display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end}@media(max-width:620px){.project-nav{gap:6px;max-width:50%}.project-nav a{font-size:10px}}
-
-/* Enormous Brain shared identity — release-shell branding only. */
-.site-header .brand-mark{display:block;flex:0 0 auto;width:38px;height:38px;border-radius:8px;background: url('./eb-logo.svg') center / contain no-repeat;color:transparent;}
+.pitch-panel{padding:24px 28px;color:#302e27}
+.pitch-heading,.pitch-toolbar,.pitch-legend,.pitch-timeline{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pitch-heading{justify-content:space-between}.pitch-heading h3{font-size:18px}
+#pitch-state,#pitch-bypass,#pitch-window,#pitch-draw-hint{font-size:11px;color:var(--muted)}
+#pitch-bypass:empty{display:none}.pitch-toolbar{margin:12px 0}
+.pitch-toolbar button{border:1px solid var(--line);background:#f1ede2;padding:9px 12px;border-radius:6px;min-height:40px;font-size:12px;font-weight:650}
+.pitch-toolbar button[aria-pressed=true]{background:#29342f;color:white}
+.pitch-toolbar label,.pitch-note-label{display:flex;align-items:center;gap:6px;font-size:12px}
+#pitch-graph{width:100%;height:405px;border:1px solid var(--line);border-radius:8px;display:block;cursor:pointer;touch-action:pan-y}
+#pitch-graph.draw-curve{touch-action:none;cursor:crosshair}
+.pitch-timeline{gap:12px}.pitch-timeline input{flex:1;min-width:80px}
+.pitch-legend{font-size:11px;color:var(--muted)}.pitch-legend span{display:flex;align-items:center;gap:6px}
+.pitch-legend i{width:16px;height:3px;background:#417b94}.pitch-legend span+span i{background:var(--orange)}
+.pitch-note-label{margin:12px 0}.pitch-note-label select{flex:1;max-width:340px}
+.pitch-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:14px 22px}
+.pitch-control{display:grid;grid-template-columns:1fr auto;gap:3px;font-size:12px}
+.pitch-control output{font:11px var(--mono);color:var(--orange)}.pitch-control input{grid-column:1/-1;min-width:0}
+.pitch-vibrato{margin:16px 0;border-top:1px solid var(--line);padding-top:12px}.pitch-vibrato summary{font-size:13px;font-weight:650;margin-bottom:14px}
+@media(max-width:620px){.pitch-panel{padding:18px 12px}#pitch-graph{height:340px}.pitch-toolbar{gap:5px}.pitch-toolbar button{padding:8px;min-height:44px}.pitch-controls{grid-template-columns:1fr 1fr;gap:12px}.pitch-toolbar select,.pitch-note-label select{font-size:16px}}

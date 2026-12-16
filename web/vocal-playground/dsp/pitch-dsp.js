@@ -200,9 +200,11 @@ export class PitchShifter {
       this.channels[1].peak = Math.max(this.channels[1].peak, Math.abs(right));
       const enabled = parameter(parameters, 'enabled', frame, 0, 0, 1) >= 0.5;
       const manualInterval = enabled ? interval : 0;
-      const correction = this.correction.process(left, right, manualInterval);
+      const automatic = this.correction.process(left, right, manualInterval);
+      const graphical = Number.isFinite(parameters.graphicalShift);
+      const correction = graphical ? clamp(parameters.graphicalShift, -12, 12) : automatic;
       const targetRatio = correction === 0 ? (enabled ? manualRatio : 1) : 2 ** ((manualInterval + correction) / 12);
-      const targetBlend = (enabled && !neutral) || this.correction.hasCorrection ? 1 : 0;
+      const targetBlend = (enabled && !neutral) || (graphical ? Math.abs(correction)>1e-7 : this.correction.hasCorrection) ? 1 : 0;
       this.ratio += this.ratioStep * (targetRatio - this.ratio);
       if (Math.abs(this.ratio - targetRatio) < 1e-12) this.ratio = targetRatio;
       if (outputRatios && frame < outputRatios.length) outputRatios[frame] = this.ratio;
@@ -210,10 +212,10 @@ export class PitchShifter {
       if (Math.abs(this.shiftBlend - targetBlend) < 1e-6) this.shiftBlend = targetBlend;
       const processedMix = parameter(parameters, 'mix', frame, 1, 0, 1);
       this.processedMix = processedMix;
-      const requestedAmount = (enabled || this.correction.armed) ? processedMix * this.shiftBlend : 0;
+      const requestedAmount = (enabled || this.correction.armed || graphical) ? processedMix * this.shiftBlend : 0;
       // Warm the existing spectral window while acquiring the first note.
       // No second audio buffer is needed for correction.
-      if (requestedAmount > 1e-7 || (this.correction.armed && processedMix > 1e-7)) {
+      if (requestedAmount > 1e-7 || ((this.correction.armed || graphical) && processedMix > 1e-7)) {
         if (!this.active) this._activate();
         if (this.warmRemaining > 0) this.warmRemaining--;
         else this.activationBlend = Math.min(1, this.activationBlend + this.activationStep);
