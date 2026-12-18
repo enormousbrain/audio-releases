@@ -49,3 +49,6 @@
 @media(max-width:620px){.pitch-panel{padding:18px 12px}#pitch-graph{height:340px}.pitch-toolbar{gap:5px}.pitch-toolbar button{padding:8px;min-height:44px}.pitch-controls{grid-template-columns:1fr 1fr;gap:12px}.pitch-toolbar select,.pitch-note-label select{font-size:16px}}
 
 .native-download{display:inline-block;margin-top:7px;font-size:11px;text-decoration:underline;text-underline-offset:3px;color:var(--muted)}.native-download:hover{color:var(--orange)}
+
+/* Shared product signature. */
+.product-brand-footer{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:24px;padding:20px 12px 12px;border-top:1px solid var(--line,#d4d9cc);color:var(--muted,#667064);font-size:12px;line-height:1.5;text-align:center}.product-brand-footer a{color:inherit;font-size:13px;font-weight:700;text-decoration:none}.product-brand-footer a:hover{text-decoration:underline}.product-brand-footer a:focus-visible{outline:2px solid var(--orange,#d64b27);outline-offset:4px}

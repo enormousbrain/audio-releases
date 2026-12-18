@@ -133,3 +133,6 @@
 .correction-monitor-help{font-size:12px;min-height:2.8em;margin:7px 0 0}
 .correction-key.white-key .pitch-input-marker,.correction-key.white-key .pitch-target-marker{top:calc(65% + 4px)}
 .correction-key.white-key[aria-pressed=true]:after{bottom:24px}
+
+/* Shared product signature. */
+.product-brand-footer{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:24px;padding:20px 12px 12px;border-top:1px solid var(--line,#d4d9cc);color:var(--muted,#667064);font-size:12px;line-height:1.5;text-align:center}.product-brand-footer a{color:inherit;font-size:13px;font-weight:700;text-decoration:none}.product-brand-footer a:hover{text-decoration:underline}.product-brand-footer a:focus-visible{outline:2px solid var(--orange,#d64b27);outline-offset:4px}
