@@ -47,3 +47,5 @@
 .pitch-control output{font:11px var(--mono);color:var(--orange)}.pitch-control input{grid-column:1/-1;min-width:0}
 .pitch-vibrato{margin:16px 0;border-top:1px solid var(--line);padding-top:12px}.pitch-vibrato summary{font-size:13px;font-weight:650;margin-bottom:14px}
 @media(max-width:620px){.pitch-panel{padding:18px 12px}#pitch-graph{height:340px}.pitch-toolbar{gap:5px}.pitch-toolbar button{padding:8px;min-height:44px}.pitch-controls{grid-template-columns:1fr 1fr;gap:12px}.pitch-toolbar select,.pitch-note-label select{font-size:16px}}
+
+.native-download{display:inline-block;margin-top:7px;font-size:11px;text-decoration:underline;text-underline-offset:3px;color:var(--muted)}.native-download:hover{color:var(--orange)}

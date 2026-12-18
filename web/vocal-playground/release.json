@@ -2,7 +2,7 @@
   "schema": 1,
   "product": "vocal-playground",
   "sourceRepository": "enormousbrain/vocal-playground",
-  "sourceCommit": "137bdb2944dd692fff166ba3c4c9cd7207c84caf",
+  "sourceCommit": "ec5bb6f5885b6453b486694fa1a9f7fb52d146d7",
   "entry": "index.html",
   "requiredFiles": [
     "index.html",
@@ -31,7 +31,7 @@
     "eb-logo.svg"
   ],
   "sha256": {
-    "index.html": "81eb2dfb5091f0512ecb16586486ccc8e1db9a2e6677481285389915f5e6716e",
+    "index.html": "0b5c03a5a6d4fa7c4265c25ef0b4eaf0f729ca48d6b19a0374a7c03e0bacc752",
     "app.js": "3494a6bd4cab8708fed3c3d32acc88234911728d812b2c0d48c8c930dafeaa55",
     "demo.js": "66daf70d528296351f0f409c71b7ceb3068ad1651afaae50a4d0e7b42e7a1558",
     "keyboard.js": "9832d25ec5f3ecf451ef99e82cee55bfaee7670fb5de53947c3de7b6bbc6d13b",
@@ -42,7 +42,7 @@
     "roll.js": "0065588d8f9b59a7acbc91defb1bb884877ff74d17c861c75d433236a2653b24",
     "score.js": "afb9917ac4e1f5de194cd005aba9f3764e71623b95a35deb5b37c195af390231",
     "settings.js": "c39556a76dda797ce1c83c1f434bee96884b9b051edff0b11aabd73b4e8512c0",
-    "style.css": "7d3df9512e6c8f2e2591661f78ea1dd3e0a0d8057f6594b8983347f6b6d9ad59",
+    "style.css": "86394fb345743490447e511d4f48025db427f116aa07dd3b85063577d9083f23",
     "takes.js": "5767ca6557d925a76430bb792003518cfd0edbcc7eddca42c8c3c37de92bec67",
     "vocoder.js": "953ecc8b1556df4d4b271985182e23a696841f82b7f101441a093e10f6d43673",
     "worker.js": "2bdcee0b8876af85e2f5e38299f56f1783a6c4d9454f33bed037dd88602fb117",
