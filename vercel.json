@@ -11,6 +11,14 @@
     {
       "source": "/vocal-playground/",
       "destination": "/vocal-playground/index.html"
+    },
+    {
+      "source": "/amp-playground",
+      "destination": "/amp-playground/index.html"
+    },
+    {
+      "source": "/amp-playground/",
+      "destination": "/amp-playground/index.html"
     }
   ],
   "headers": [
@@ -20,6 +28,19 @@
         {
           "key": "Permissions-Policy",
           "value": "microphone=(self)"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/amp-playground/:path*",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self)"
         },
         {
           "key": "X-Content-Type-Options",

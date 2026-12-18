@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="Play a guitar stem from Weird &amp; Pretty by Jesse from the Future. Turn guitar into synth tones, blend effects, and cue your next sound with QUAD.">
+  <meta name="theme-color" content="#f6f5f0">
+  <title>Amp Playground — Enormous Brain</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script>
+</head>
+<body>
+  <a class="skip-link" href="#controls">Skip to sound controls</a>
+  <header class="masthead">
+    <a class="brand" href="https://enormousbrain.com/" aria-label="Amp collection"><span class="brand-mark" aria-hidden="true"></span><span>amp studio<small>ENORMOUS BRAIN</small></span></a>
+    <div class="header-title">A LITTLE VOLUME. A LOT OF CHARACTER.</div>
+    <nav aria-label="Project navigation"><a class="collection-link" href="https://enormousbrain.com/">The collection</a><a class="plugin-alpha-link" href="https://github.com/enormousbrain/audio-releases/releases/tag/amp-playground-v0.1.1" title="Signed and notarized macOS Audio Unit">Download macOS AU</a></nav>
+  </header>
+
+  <main class="studio-layout">
+    <aside class="controls" id="controls" tabindex="-1">
+      <div class="intro"><p class="eyebrow">SOUND OBJECTS / QUAD</p><h1>Find your little<br>wall of sound<span>.</span></h1><p>One riff. Two tones. Somewhere<br class="desktop-break"> in between is your sound.</p></div>
+      <div class="panel-tabs" role="tablist" aria-label="Amp controls">
+        <button id="tab-tone" role="tab" aria-selected="true" aria-controls="panel-tone" data-panel="tone">Tone</button>
+        <button id="tab-presets" role="tab" aria-selected="false" aria-controls="panel-presets" data-panel="presets" tabindex="-1">Library</button>
+        <button id="tab-loop" role="tab" aria-selected="false" aria-controls="panel-loop" data-panel="loop" tabindex="-1">Loop</button>
+        <button id="tab-camera" role="tab" aria-selected="false" aria-controls="panel-camera" data-panel="camera" tabindex="-1">Camera</button>
+      </div>
+      <div class="panel-scroll">
+        <section id="panel-tone" role="tabpanel" aria-labelledby="tab-tone">
+          <div class="cue-heading"><h2>Your five presets</h2><button id="arrange-presets" class="text-button">Choose sounds</button></div>
+          <div class="cue-buttons preset-tabs" role="tablist" aria-label="Editable preset slots">
+            <button id="preset-tab-1" data-slot="1" role="tab" aria-selected="false" aria-controls="preset-workspace" tabindex="0"><kbd>1</kbd><span>Warm room</span><small data-slot-mode>Blend</small></button>
+            <button id="preset-tab-2" data-slot="2" role="tab" aria-selected="false" aria-controls="preset-workspace" tabindex="-1"><kbd>2</kbd><span>Velvet fuzz</span><small data-slot-mode>Blend</small></button>
+            <button id="preset-tab-3" data-slot="3" role="tab" aria-selected="false" aria-controls="preset-workspace" tabindex="-1"><kbd>3</kbd><span>Orbit</span><small data-slot-mode>Blend</small></button>
+            <button id="preset-tab-4" data-slot="4" role="tab" aria-selected="false" aria-controls="preset-workspace" tabindex="-1"><kbd>4</kbd><span>Fuzz in space</span><small data-slot-mode>Blend</small></button>
+            <button id="preset-tab-5" data-slot="5" role="tab" aria-selected="false" aria-controls="preset-workspace" tabindex="-1"><kbd>5</kbd><span>Glass house</span><small data-slot-mode>Blend</small></button>
+          </div>
+          <div id="preset-workspace" role="tabpanel" aria-labelledby="workspace-name">
+            <div class="workspace-heading"><h2 id="workspace-name">Current sound</h2><button class="text-button" id="reset-tone">Reset tone</button></div>
+            <div class="preset-mode" role="radiogroup" aria-label="Preset mode"><button id="mode-single" data-tone-mode="single" role="radio" aria-checked="false" tabindex="-1">Single</button><button id="mode-blend" data-tone-mode="blend" role="radio" aria-checked="true">Blend</button></div>
+            <p id="mode-help" class="mode-help">Blend two sounds with the orange slider. Each side has its own effect settings.</p>
+            <p id="workspace-status" class="workspace-status">Choose a preset tab to edit its saved sound.</p>
+          <div class="morph-panel" id="blend-controls">
+            <div class="section-heading"><label for="morph">Find the in-between</label><output id="morph-value" for="morph">50 / 50</output></div>
+            <input id="morph" type="range" min="0" max="100" step="1" value="50" aria-valuetext="50 percent Tone A, 50 percent Tone B">
+            <div class="morph-endpoints"><span><b>A</b> <span id="morph-a-name">Warm glow</span></span><span><span id="morph-b-name">Space walk</span> <b>B</b></span></div>
+          </div>
+          <button id="bypass" class="clean-button" aria-pressed="false"><span class="compare-icon" aria-hidden="true"><i></i><i></i></span><span id="bypass-label">Compare clean</span><kbd>C</kbd></button>
+<section id="effect-editor" class="effect-editor inline-editor" role="region" aria-labelledby="editor-title">
+    <header class="editor-heading"><h3 id="editor-title">Customize Tone A</h3><div class="editor-side" role="group" aria-label="Tone to customize"><button data-editor-side="a" aria-pressed="true">Tone A</button><button data-editor-side="b" aria-pressed="false">Tone B</button></div></header>
+    <div class="editor-scroll">
+      <label class="field-label" for="editor-model">Starting tone</label><div class="select-wrap"><select id="editor-model"></select></div>
+      <div class="editor-knobs">
+        <div class="knob-control"><span id="drive-label">Drive / fuzz</span><div class="effect-knob" id="drive-knob" role="slider" tabindex="0" aria-labelledby="drive-label" aria-describedby="knob-help" aria-valuemin="0" aria-valuemax="100" aria-valuenow="24" data-knob="drive" data-max="100"><i></i></div><output id="drive-amount">24%</output></div>
+        <div class="knob-control"><span id="reverb-label">Reverb</span><div class="effect-knob" id="reverb-knob" role="slider" tabindex="0" aria-labelledby="reverb-label" aria-describedby="knob-help" aria-valuemin="0" aria-valuemax="80" aria-valuenow="15" data-knob="reverb" data-max="80"><i></i></div><output id="reverb-amount">15%</output></div>
+      </div>
+      <p class="knob-help" id="knob-help">Drag knobs up or down. Arrow keys fine-tune.</p>
+      <div class="editor-section"><div class="parameter"><div><label for="effect-tone">Tone filter</label><output id="effect-tone-value" for="effect-tone"></output></div><input id="effect-tone" data-effect="tone" type="range" min="200" max="12000" step="50" value="3900"></div><p class="editor-help">Lower for a darker sound. Higher for more bite.</p></div>
+      <section class="synth-section pitch-section" aria-labelledby="pitch-title">
+        <h3 id="pitch-title">Pitch / tune</h3>
+        <div class="synth-heading pitch-subheading"><h4 id="correction-title">Pitch correction</h4><button id="correction-enabled" class="effect-switch" role="switch" aria-checked="false" aria-label="Pitch correction" aria-controls="correction-controls" aria-describedby="correction-help"><span>Off</span><i aria-hidden="true"></i></button></div>
+        <p id="correction-help" class="editor-help">Pull a single-note guitar or vocal toward the notes you choose. Click a key to allow or exclude it in every octave.</p>
+        <div id="correction-keyboard" class="correction-keyboard" role="group" aria-labelledby="correction-title" aria-describedby="correction-note-status"></div>
+        <div class="correction-reading" aria-live="off"><span><i class="pitch-input-marker" aria-hidden="true"></i><span id="correction-input-note">Input —</span></span><span><i class="pitch-target-marker" aria-hidden="true"></i><span id="correction-target-note">Target —</span></span></div>
+        <p id="correction-monitor-state" class="editor-help correction-monitor-help">Play audio to see its nearest note. Correction can stay off.</p>
+        <div class="correction-note-actions"><p id="correction-note-status" class="editor-help" role="status">All 12 notes enabled.</p><button id="correction-all-notes" class="text-button">All notes</button></div>
+        <div id="correction-controls" hidden>
+          <div class="parameter"><div><label for="effect-correctionAmount">Correction amount</label><output id="effect-correctionAmount-value" for="effect-correctionAmount"></output></div><input id="effect-correctionAmount" data-effect="correctionAmount" type="range" min="0" max="100" step="1" value="100" data-scale="100"></div>
+          <div class="parameter"><div><label for="effect-correctionSpeed">Retune speed</label><output id="effect-correctionSpeed-value" for="effect-correctionSpeed"></output></div><input id="effect-correctionSpeed" data-effect="correctionSpeed" type="range" min="5" max="300" step="1" value="50" data-scale="1000"></div>
+          <p class="editor-help">Shorter times snap to a note. Longer times ease into it. Best before delay and reverb; chords are not supported.</p>
+        </div>
+        <div class="synth-heading pitch-subheading transpose-heading"><h4>Transpose</h4><button id="pitch-enabled" class="effect-switch" role="switch" aria-checked="false" aria-label="Pitch transposition" aria-controls="pitch-controls" aria-describedby="pitch-help"><span>Off</span><i aria-hidden="true"></i></button></div>
+        <p id="pitch-help" class="editor-help">Lower or raise the original audio, with fine tuning between semitones. Correction targets the final, transposed note.</p>
+        <div id="pitch-controls" hidden>
+          <div class="parameter"><div><label for="effect-pitchSemitones">Semitones</label><output id="effect-pitchSemitones-value" for="effect-pitchSemitones"></output></div><input id="effect-pitchSemitones" data-effect="pitchSemitones" type="range" min="-24" max="12" step="1" value="-12" aria-describedby="pitch-interval"></div>
+          <p id="pitch-interval" class="editor-help">One octave down.</p>
+          <div class="parameter"><div><label for="effect-pitchCents">Fine tuning</label><output id="effect-pitchCents-value" for="effect-pitchCents"></output></div><input id="effect-pitchCents" data-effect="pitchCents" type="range" min="-100" max="100" step="1" value="0"></div>
+          <p class="editor-help">Keep Guitar synth before Pitch / tune when using correction or blended octaves, especially for low notes.</p>
+        </div>
+        <div id="pitch-mix-controls" hidden>
+          <div class="parameter"><div><label for="effect-pitchMix">Pitch blend</label><output id="effect-pitchMix-value" for="effect-pitchMix"></output></div><input id="effect-pitchMix" data-effect="pitchMix" type="range" min="0" max="100" step="1" value="100" data-scale="100" aria-describedby="pitch-mix-help"></div>
+          <p id="pitch-mix-help" class="editor-help">Blends both correction and transposition with the original sound. At 100%, you hear only the processed Pitch stage; Amount controls correction depth.</p>
+        </div>
+      </section>
+      <section class="synth-section" aria-labelledby="synth-title">
+        <div class="synth-heading"><h3 id="synth-title">Guitar synth</h3><button id="synth-enabled" class="effect-switch" role="switch" aria-checked="false" aria-label="Guitar synth" aria-controls="synth-controls" aria-describedby="synth-help"><span>Off</span><i aria-hidden="true"></i></button></div>
+        <p id="synth-help" class="editor-help">Two oscillators follow your guitar. Best with clean, single-note melodies; chords can jump between notes.</p>
+        <div id="synth-controls" hidden>
+          <div class="parameter"><div><label for="effect-synthMix">Synth blend</label><output id="effect-synthMix-value" for="effect-synthMix"></output></div><input id="effect-synthMix" data-effect="synthMix" type="range" min="0" max="100" step="1" value="65" data-scale="100"></div>
+          <div class="synth-oscillator" role="group" aria-labelledby="synth-oscillator-1"><h4 id="synth-oscillator-1">Oscillator 1</h4><div class="synth-choices">
+            <div><label class="field-label" for="synth-wave">Waveform</label><div class="select-wrap"><select id="synth-wave" data-effect-choice="synthWave"><option value="saw">Saw</option><option value="pulse">Square</option><option value="triangle">Triangle</option><option value="sine">Sine</option></select></div></div>
+            <div><label class="field-label" for="synth-octave">Octave</label><div class="select-wrap"><select id="synth-octave" data-effect-choice="synthOctave" data-value-type="number"><option value="-1">−1 · down</option><option value="0" selected>As played</option><option value="1">+1 · up</option></select></div></div>
+          </div></div>
+          <div class="synth-oscillator" role="group" aria-labelledby="synth-oscillator-2"><h4 id="synth-oscillator-2">Oscillator 2</h4><div class="synth-choices">
+            <div><label class="field-label" for="synth-wave2">Waveform</label><div class="select-wrap"><select id="synth-wave2" data-effect-choice="synthWave2"><option value="saw">Saw</option><option value="pulse">Square</option><option value="triangle">Triangle</option><option value="sine" selected>Sine</option></select></div></div>
+            <div><label class="field-label" for="synth-octave2">Octave</label><div class="select-wrap"><select id="synth-octave2" data-effect-choice="synthOctave2" data-value-type="number"><option value="-1">−1 · down</option><option value="0" selected>As played</option><option value="1">+1 · up</option></select></div></div>
+          </div><div class="parameter"><div><label for="effect-synthDetune">Detune</label><output id="effect-synthDetune-value" for="effect-synthDetune"></output></div><input id="effect-synthDetune" data-effect="synthDetune" type="range" min="-25" max="25" step="1" value="0" aria-label="Oscillator 2 detune"></div></div>
+          <div class="parameter"><div><label for="effect-synthOscMix">Oscillator balance</label><output id="effect-synthOscMix-value" for="effect-synthOscMix"></output></div><input id="effect-synthOscMix" data-effect="synthOscMix" type="range" min="0" max="100" step="1" value="35" data-scale="100"></div>
+          <div class="parameter"><div><label for="effect-synthCutoff">Synth filter</label><output id="effect-synthCutoff-value" for="effect-synthCutoff"></output></div><input id="effect-synthCutoff" data-effect="synthCutoff" type="range" min="120" max="8000" step="10" value="2600"></div>
+          <div class="parameter"><div><label for="effect-synthResonance">Resonance</label><output id="effect-synthResonance-value" for="effect-synthResonance"></output></div><input id="effect-synthResonance" data-effect="synthResonance" type="range" min="0.5" max="6" step="0.1" value="0.8"></div>
+          <details class="synth-detail"><summary>Envelope &amp; glide</summary>
+            <div class="parameter"><div><label for="effect-synthAttack">Attack</label><output id="effect-synthAttack-value" for="effect-synthAttack"></output></div><input id="effect-synthAttack" data-effect="synthAttack" type="range" min="2" max="400" step="1" value="10" data-scale="1000"></div>
+            <div class="parameter"><div><label for="effect-synthRelease">Release</label><output id="effect-synthRelease-value" for="effect-synthRelease"></output></div><input id="effect-synthRelease" data-effect="synthRelease" type="range" min="20" max="1200" step="10" value="160" data-scale="1000"></div>
+            <div class="parameter"><div><label for="effect-synthGlide">Glide</label><output id="effect-synthGlide-value" for="effect-synthGlide"></output></div><input id="effect-synthGlide" data-effect="synthGlide" type="range" min="0" max="200" step="1" value="35" data-scale="1000"></div>
+            <p class="editor-help">A longer attack swells into each note. Glide softens the move between pitches.</p>
+          </details>
+        </div>
+      </section>
+      <div class="editor-section"><h3>Delay</h3>
+        <div class="parameter"><div><label for="effect-delay">Mix</label><output id="effect-delay-value" for="effect-delay"></output></div><input id="effect-delay" data-effect="delay" type="range" min="0" max="80" step="1" value="8" data-scale="100"></div>
+        <div class="parameter"><div><label for="effect-feedback">Repeats</label><output id="effect-feedback-value" for="effect-feedback"></output></div><input id="effect-feedback" data-effect="feedback" type="range" min="0" max="80" step="1" value="19" data-scale="100"></div>
+        <div class="delay-sync-row"><span>Sync delay to BPM</span><button id="delay-sync" class="effect-switch" role="switch" aria-checked="true" aria-label="Sync delay to BPM"><span>On</span><i aria-hidden="true"></i></button></div>
+        <div id="delay-beat-control"><label class="field-label" for="delay-beats">Echo spacing</label><div class="select-wrap"><select id="delay-beats"><option value="0.25">Sixteenth note</option><option value="0.5">Eighth note</option><option value="0.75" selected>Dotted eighth</option><option value="1">Quarter note</option><option value="1.5">Dotted quarter</option><option value="2">Half note</option></select></div></div>
+        <div class="parameter" id="delay-time-control" hidden><div><label for="effect-delayTime">Time</label><output id="effect-delayTime-value" for="effect-delayTime"></output></div><input id="effect-delayTime" data-effect="delayTime" type="range" min="40" max="1500" step="5" value="310" data-scale="1000"></div>
+        <p class="editor-help" id="delay-time-help"></p>
+      </div>
+      <div class="editor-links"><button id="editor-order" class="text-button">Change effect order</button><button id="reset-effects" class="text-button">Reset this tone</button></div>
+      <p class="editor-help">Edits stay with the selected preset tab. Save a library copy to reuse the sound in another tab.</p>
+    </div>
+    <footer class="editor-footer"><button id="editor-play" class="small-button">Play riff</button><button id="editor-save" class="small-button">Save library copy</button></footer>
+  </section>
+<details id="preset-dynamics" class="preset-dynamics"><summary>Dynamics &amp; signal order</summary><div id="panel-dynamics">
+          <div class="section-heading"><h2>A little more control</h2><button class="text-button" id="reset-dynamics">Reset</button></div>
+          <p class="dynamics-intro">Shape the notes. Chop the tails. Make the order part of your sound.</p>
+          <div class="chain-card">
+            <div class="section-heading"><h3>Signal order</h3><button class="text-button" id="reset-order">Reset order</button></div>
+            <p class="chain-help">Sound flows from top to bottom in both tones. Drag a stage, or move it earlier or later.</p>
+            <ol id="effect-order" class="effect-order" aria-label="Effect signal order"></ol>
+            <p id="order-hint" class="chain-help">A gate near the start cleans the input. Move it after delay or reverb to chop the tails.</p>
+            <p id="order-status" class="visually-hidden" role="status"></p>
+          </div>
+          <div class="dynamics-card" id="gate-card">
+            <div class="dynamics-heading"><div><span class="small-label">CLEAN OR CHOP</span><h3>Noise gate</h3></div><button id="gate-enabled" class="effect-switch" role="switch" aria-checked="true" aria-label="Noise gate"><span>On</span><i aria-hidden="true"></i></button></div>
+            <p class="dynamics-help">Low thresholds clean up noise. Raise the threshold and shorten the release for hard, glitchy cuts.</p>
+            <div class="dynamics-controls" id="gate-controls">
+              <div class="parameter"><div><label for="gate-threshold">Threshold</label><output id="gate-threshold-value" for="gate-threshold">−55 dB</output></div><input id="gate-threshold" data-dynamics="gate.threshold" type="range" min="-90" max="-15" step="1" value="-55" data-unit="dB"></div>
+              <div class="parameter"><div><label for="gate-release">Release</label><output id="gate-release-value" for="gate-release">120 ms</output></div><input id="gate-release" data-dynamics="gate.release" type="range" min="20" max="1000" step="10" value="120" data-unit="ms"></div>
+              <details class="dynamics-detail"><summary>Attack &amp; hold</summary>
+                <div class="parameter"><div><label for="gate-attack">Attack</label><output id="gate-attack-value" for="gate-attack">3 ms</output></div><input id="gate-attack" data-dynamics="gate.attack" type="range" min="1" max="50" step="1" value="3" data-unit="ms"></div>
+                <div class="parameter"><div><label for="gate-hold">Hold</label><output id="gate-hold-value" for="gate-hold">80 ms</output></div><input id="gate-hold" data-dynamics="gate.hold" type="range" min="0" max="500" step="10" value="80" data-unit="ms"></div>
+              </details>
+            </div>
+          </div>
+          <div class="dynamics-card" id="compressor-card">
+            <div class="dynamics-heading"><div><span class="small-label">SHAPE THE ENVELOPE</span><h3>Compressor</h3></div><button id="compressor-enabled" class="effect-switch" role="switch" aria-checked="true" aria-label="Compressor"><span>On</span><i aria-hidden="true"></i></button></div>
+            <p class="dynamics-help">Bring the peaks closer to the quiet notes. Add makeup gain to restore a little volume.</p>
+            <div class="dynamics-controls" id="compressor-controls">
+              <div class="parameter"><div><label for="compressor-threshold">Threshold</label><output id="compressor-threshold-value" for="compressor-threshold">−24 dB</output></div><input id="compressor-threshold" data-dynamics="compressor.threshold" type="range" min="-60" max="0" step="1" value="-24" data-unit="dB"></div>
+              <div class="parameter"><div><label for="compressor-ratio">Ratio</label><output id="compressor-ratio-value" for="compressor-ratio">3:1</output></div><input id="compressor-ratio" data-dynamics="compressor.ratio" type="range" min="1" max="20" step="0.5" value="3" data-unit="ratio"></div>
+              <div class="parameter"><div><label for="compressor-makeup">Makeup gain</label><output id="compressor-makeup-value" for="compressor-makeup">0 dB</output></div><input id="compressor-makeup" data-dynamics="compressor.makeup" type="range" min="-12" max="18" step="0.5" value="0" data-unit="dB"></div>
+              <details class="dynamics-detail"><summary>Attack &amp; release</summary>
+                <div class="parameter"><div><label for="compressor-attack">Attack</label><output id="compressor-attack-value" for="compressor-attack">10 ms</output></div><input id="compressor-attack" data-dynamics="compressor.attack" type="range" min="1" max="100" step="1" value="10" data-unit="ms"></div>
+                <div class="parameter"><div><label for="compressor-release">Release</label><output id="compressor-release-value" for="compressor-release">150 ms</output></div><input id="compressor-release" data-dynamics="compressor.release" type="range" min="30" max="1000" step="10" value="150" data-unit="ms"></div>
+              </details>
+            </div>
+          </div>
+          <p class="panel-hint" id="dynamics-note">Both travel with every saved preset. Clean comparison and a closed fist bypass the whole chain.</p>
+        </div></details>
+          </div>
+          <div class="preset-timing">
+            <div class="preset-timing-heading"><span>On the next bar</span><button id="bar-sync-tone" class="effect-switch" data-bar-sync role="switch" aria-checked="false" aria-label="Change presets on the next bar" aria-describedby="cue-mode"><span>Off</span><i aria-hidden="true"></i></button></div>
+            <p class="cue-mode" id="cue-mode">Presets change immediately. Enable to wait for beat 1.</p>
+          </div>
+          <div class="cue-readout"><div><span>NOW</span><strong id="now-tone">A + B</strong></div><div><span>NEXT</span><strong id="next-tone">—</strong></div><button id="cancel-cue" class="text-button" hidden>Cancel</button></div>
+          <p class="panel-hint">Keys or fingers 1–5 recall your preset tabs. A closed fist turns all effects off. Edits are kept in each tab as you play.</p>
+        </section>
+
+        <section id="panel-presets" role="tabpanel" aria-labelledby="tab-presets" hidden>
+          <div class="section-heading"><h2>A library of little sounds</h2><span id="preset-count" class="small-label">13 sounds</span></div>
+          <p class="body-copy">Keep as many tones as you like. Pick five for your hands to remember.</p>
+          <label class="field-label" for="library-preset">Explore the library</label>
+          <div class="library-picker"><div class="select-wrap"><select id="library-preset"></select></div><button id="load-preset" class="small-button">Load tone</button></div>
+          <p id="library-description" class="panel-hint"></p>
+          <div class="save-preset"><label class="field-label" for="preset-name">Save the current tone</label><div class="save-preset-row"><input id="preset-name" type="text" maxlength="80" placeholder="Name your sound" autocomplete="off" aria-describedby="preset-name-help"><button id="save-preset" class="small-button">Save</button></div><p id="preset-name-help" class="panel-hint">Use up to 40 characters. Save keeps Single or Blend mode, both tones, effect settings, dynamics, and signal order in this browser’s library.</p><button id="export-tone" class="small-button">Download current tone</button><p class="panel-hint">Use the name above, or keep the current sound’s name. The file includes your correction notes and opens in Amp Playground 0.1.1 or later. Older sound files still import.</p></div>
+          <div class="section-heading slot-heading"><h2>Your gesture bank</h2><button id="reset-slots" class="text-button">Reset slots</button></div>
+          <div class="slot-assignments">
+            <label for="slot-1"><b>1</b><span class="visually-hidden">Preset for one finger</span><span class="select-wrap"><select id="slot-1" data-assign-slot="1"></select></span></label>
+            <label for="slot-2"><b>2</b><span class="visually-hidden">Preset for two fingers</span><span class="select-wrap"><select id="slot-2" data-assign-slot="2"></select></span></label>
+            <label for="slot-3"><b>3</b><span class="visually-hidden">Preset for three fingers</span><span class="select-wrap"><select id="slot-3" data-assign-slot="3"></select></span></label>
+            <label for="slot-4"><b>4</b><span class="visually-hidden">Preset for four fingers</span><span class="select-wrap"><select id="slot-4" data-assign-slot="4"></select></span></label>
+            <label for="slot-5"><b>5</b><span class="visually-hidden">Preset for five fingers</span><span class="select-wrap"><select id="slot-5" data-assign-slot="5"></select></span></label>
+          </div>
+          <div class="fist-rule"><span aria-hidden="true">✊</span><div><strong>Closed fist = effects off</strong><p>Always available. It does not use a slot.</p></div></div>
+          <section class="preset-file-tools" aria-labelledby="preset-files-heading">
+            <h3 id="preset-files-heading">Take your sounds with you</h3>
+            <p class="panel-hint">Download all five slots as one bank, or import sounds from the plug-in or another browser.</p>
+            <label class="field-label" for="bank-name">Bank name</label>
+            <input id="bank-name" type="text" maxlength="80" value="My performance bank" autocomplete="off" aria-describedby="bank-name-help">
+            <p id="bank-name-help" class="panel-hint">Up to 40 characters. Includes the edited sound and Single / Blend mode in every preset tab.</p>
+            <div class="preset-file-actions"><button id="export-bank" class="small-button">Download five-slot bank</button><button id="import-preset-file" class="small-button">Import tone or bank</button></div>
+            <input id="preset-file" type="file" accept=".json,.amp-preset.json,.amp-bank.json,application/json" hidden>
+            <p id="preset-file-status" class="panel-hint" role="status" aria-live="polite">Files contain sound settings only. Your output level and Clean comparison stay local.</p>
+            <div id="preset-import-preview" class="preset-import-preview" role="region" aria-labelledby="preset-import-title" hidden>
+              <h4 id="preset-import-title"></h4>
+              <p id="preset-import-summary" class="panel-hint"></p>
+              <ul id="preset-import-tones"></ul>
+              <p id="preset-import-detail" class="panel-hint"></p>
+              <div class="preset-file-actions"><button id="apply-preset-import" class="small-button">Add tone to library</button><button id="cancel-preset-import" class="text-button">Cancel</button></div>
+            </div>
+            <p class="panel-hint">Browser and native drive, room, and dynamics can sound different. Live keeps original-audio pitch settings in the file, but only Studio and the browser play that pitch effect.</p>
+          </section>
+        </section>
+
+        <section id="panel-loop" role="tabpanel" aria-labelledby="tab-loop" hidden>
+          <div class="section-heading"><h2>Something to play with</h2></div>
+          <p class="eyebrow featured-label">FROM JESSE’S SONGBOOK</p>
+          <button class="loop-choice selected featured-loop" id="recorded-loop" aria-pressed="true"><span class="record-icon" aria-hidden="true"><i></i></span><span><strong>Weird &amp; Pretty</strong><small id="recorded-loop-credit">Jesse from the Future · 20 sec guitar stem</small></span><span class="choice-check" aria-hidden="true">✓</span></button>
+          <a id="spotify-link" class="full-song" href="https://open.spotify.com/track/66VwW48NhOrtKDOPIcr5PQ" target="_blank" rel="noopener noreferrer">Listen to the full song on Spotify</a>
+          <p class="panel-hint" id="recorded-timing">Pickup on 3 &amp; · ≈107 BPM. Presets change immediately.</p>
+          <p class="body-copy">A piece of the original guitar recording, straight from Jesse’s session. Keep it playing while you find your sound, then follow the riff back to the full song.</p>
+          <button class="loop-choice" id="demo-loop" aria-pressed="false"><span class="record-icon" aria-hidden="true"><i></i></span><span><strong>Workshop riff</strong><small>Synthesized demo · 92 BPM · 4 bars</small></span><span class="choice-check" aria-hidden="true">✓</span></button>
+          <div class="import-card"><h3>Bring your own riff</h3><p>Open a dry guitar loop and give it a new personality. Audio stays on your device.</p><label class="file-button" for="audio-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M5 15v5h14v-5"/></svg>Choose an audio file</label><input id="audio-file" type="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" class="visually-hidden"><small>WAV, MP3, or another supported audio file.<br>Up to 30 MB / 2 minutes.</small></div>
+          <div class="local-tempo" id="local-tempo" hidden><label for="tempo">Loop tempo <span>BPM</span></label><input id="tempo" type="number" min="40" max="240" step="1" inputmode="numeric" placeholder="e.g. 92" aria-describedby="tempo-help"><p id="tempo-help">BPM sets echo timing and optional bar sync, without changing playback speed. Enable “On the next bar” in Tone or Camera to sync presets. Use a seamless 4/4 loop that begins on beat one.</p></div>
+          <details class="about"><summary>About the experiment</summary><p>QUAD is an amp concept from Jesse’s workbench. This playground uses browser effects to explore its controls; the physical amp is still in development.</p><p>The orange slider blends two independent effect chains. Clean comparison keeps the loop in the same place. The big knob controls the volume.</p><a href="https://enormousbrain.com/">Meet QUAD, DUO, and SUB</a></details>
+        </section>
+
+        <section id="panel-camera" role="tabpanel" aria-labelledby="tab-camera" hidden>
+          <div class="section-heading"><h2>Your hands. Your next sound.</h2></div>
+          <p class="body-copy">Hold up one to five fingers to select that slot. Hold steady until recognized. Choose immediate changes or bar timing below. A closed fist always turns effects off immediately.</p>
+          <div class="preset-timing">
+            <div class="preset-timing-heading"><span>On the next bar</span><button id="bar-sync-camera" class="effect-switch" data-bar-sync role="switch" aria-checked="false" aria-label="Change presets on the next bar" aria-describedby="camera-timing-help"><span>Off</span><i aria-hidden="true"></i></button></div>
+            <p class="cue-mode" id="camera-timing-help">Presets change immediately. Enable to wait for beat 1.</p>
+            <p class="camera-cue" id="camera-cue" hidden></p>
+          </div>
+          <div class="camera-preview" id="camera-preview"><video id="camera-video" autoplay playsinline muted aria-label="Your camera preview"></video><canvas id="camera-overlay" aria-hidden="true"></canvas><div class="camera-placeholder" id="camera-placeholder"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="14" width="34" height="25" rx="6"/><path d="m17 14 3-5h8l3 5"/><circle cx="24" cy="26" r="7"/></svg><span>Camera is off</span></div><span class="gesture-badge" id="gesture-badge" hidden></span><div class="gesture-progress" aria-hidden="true"><i id="gesture-progress"></i></div></div>
+          <button id="camera-toggle" class="primary-button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></svg><span>Enable camera</span></button>
+          <p id="camera-status" class="camera-status" role="status">Optional. Frames are processed on your device. No recording or uploads.</p>
+          <div class="gesture-guide"><div><b>1–5</b><span>Raised fingers<br><strong>Your assigned slot</strong></span></div><div><b>✊</b><span>Closed fist<br><strong>Hold for effects off</strong></span></div></div>
+          <p class="panel-hint">Keyboard 1–5 and the five slot buttons do the same thing. Press 0 for effects off. Face your whole palm forward in good light, raise your fingers, and let the others curl naturally. Hold steady until the indicator fills.</p>
+        </section>
+        <p id="app-status" class="app-status" role="status"></p>
+        <div class="control-footer"><span>MADE FOR CURIOUS HANDS.</span><a class="robot-link" href="https://enormousbrain.com/">Lil Bot Studio</a></div>
+      </div>
+    </aside>
+
+    <section class="stage" aria-labelledby="model-title">
+      <div class="stage-heading"><div><p class="eyebrow">FOUR LITTLE VOICES</p><h2 id="model-title">QUAD<span>/</span><small>the amp playground</small></h2></div><span class="audio-state" id="audio-state" data-playing="false">Ready when you are</span></div>
+      <div id="amp-viewport" aria-label="Interactive QUAD amplifier. Drag the amp to rotate. Drag its orange slider to blend tones." tabindex="0"></div>
+      <div class="scene-loading" id="scene-loading"><span class="loader"></span><span>Setting up the workbench…</span></div>
+      <div class="stage-bottom"><div class="finish-options" aria-label="Amp finish"><button class="finish selected" data-finish="cream" style="--finish:#e8e1cc" aria-label="Cream finish" aria-pressed="true"></button><button class="finish" data-finish="ink" style="--finish:#3a4540" aria-label="Ink finish" aria-pressed="false"></button><button class="finish" data-finish="sage" style="--finish:#94a28b" aria-label="Sage finish" aria-pressed="false"></button></div><div class="view-options" aria-label="Amp view"><button class="selected" data-view="perspective" aria-pressed="true">3D view</button><button data-view="front" aria-pressed="false">Front</button><button data-view="back" aria-pressed="false">Back</button></div><button id="grid-toggle" class="grid-toggle" aria-label="Toggle ground grid" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v18M16 3v18M3 8h18M3 16h18"/></svg><span>Grid</span></button></div>
+      <p class="scene-help" id="scene-help">Drag to explore · Try the orange slider and volume knob</p>
+    </section>
+
+    <section class="transport" aria-label="Loop player">
+      <div class="transport-top"><button id="play-toggle" class="play-toggle" disabled aria-label="Play riff"><svg class="play-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg><svg class="pause-glyph" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5v14M16 5v14"/></svg><span id="play-label">Play riff</span></button><div class="track-info"><strong id="track-title">Weird &amp; Pretty</strong><span id="track-credit">Jesse from the Future · ≈107 BPM</span><a id="track-song-link" class="track-song-link" href="https://open.spotify.com/track/66VwW48NhOrtKDOPIcr5PQ" target="_blank" rel="noopener noreferrer">Full song on Spotify</a></div><div class="volume-control"><label for="volume"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m11 5-6 5H2v4h3l6 5ZM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg><span class="visually-hidden">Master volume</span></label><input id="volume" type="range" min="0" max="100" step="1" value="55"><output id="volume-value" for="volume">55%</output></div></div>
+      <div class="waveform-row"><div class="waveform-wrap"><canvas id="waveform" role="img" aria-label="Loop waveform and playback position"></canvas><div class="waveform-playhead" id="waveform-playhead"></div></div><output id="position">0:00 / 0:20</output><div class="beat-lights" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+      <p class="transport-note">Interactive concept · Browser effects<span>Space to play / pause</span></p>
+    </section>
+  </main>
+  <noscript><div class="noscript">Enable JavaScript to play with QUAD. <a href="https://enormousbrain.com/">You can still explore the amp collection.</a></div></noscript>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

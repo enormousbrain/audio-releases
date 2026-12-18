@@ -19,6 +19,6 @@ for(const dir of await readdir(out,{withFileTypes:true})){
   if(data.length!==a.bytes||createHash('sha256').update(data).digest('hex')!==a.sha256)throw Error('Demo integrity check failed');
   await mkdir(join(root,'audio'),{recursive:true});await writeFile(target,data);
  }
- for(const file of manifest.requiredFiles){if(typeof file!=='string'||file.startsWith('/')||file.split('/').includes('..'))throw Error('Invalid asset path');await access(join(root,file));}
+ for(const file of manifest.requiredFiles){if(typeof file!=='string'||file.startsWith('/')||file.split('/').includes('..'))throw Error('Invalid asset path');await access(join(root,file));const expected=manifest.sha256?.[file];if(expected&&createHash('sha256').update(await readFile(join(root,file))).digest('hex')!==expected)throw Error('Runtime integrity check failed: '+file);}
  console.log('Verified '+dir.name+' from '+manifest.sourceCommit);
 }

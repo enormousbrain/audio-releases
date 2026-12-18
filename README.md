@@ -12,7 +12,7 @@ Public distribution for Enormous Brain Audio instruments and effects (**Amp Play
 web/
   index.html
   vocal-playground/    # first release
-  amp-playground/      # future release
+  amp-playground/      # Hard Fuzz 0.1.1 browser runtime
   organism/            # future release
 ```
 
@@ -21,3 +21,5 @@ Each shipped product has a `release.json` provenance manifest. Vercel runs `node
 For local verification: Node.js 22+; run `node scripts/prepare-web.mjs` then `python3 -m http.server 8768 --directory dist`.
 
 Do not publish signing files, private DSP/native project files, environment files, unpublished recordings, or development trees. A reviewed browser release must contain only the approved runtime payload and attribution.
+
+Amp Playground 0.1.1 is served at `/amp-playground/`. Its release manifest hashes the approved browser runtime, the already-public guitar demo and licensed third-party runtime files. Native sources, local installers, private media and signing materials are excluded.
