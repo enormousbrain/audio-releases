@@ -1,0 +1,36 @@
+name: Publish Amp Playground 0.1.3 for Logic
+on:
+  push:
+    branches: ['publish/amp-playground-v0.1.3']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'enormousbrain/audio-releases'
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify checksum and Apple approval before publication
+        working-directory: distribution
+        run: |
+          set -euo pipefail
+          cat parts/part-* > "Amp-Playground-0.1.3-macOS-AU.zip"
+          echo "01bc01fdba45842e8091a5680abaa284dae4d7b3010d3fb342f59a44a9876ffc  Amp-Playground-0.1.3-macOS-AU.zip" | shasum -a 256 -c -
+          shasum -a 256 -c SHA256SUMS.txt
+          ditto -x -k "Amp-Playground-0.1.3-macOS-AU.zip" "$RUNNER_TEMP/au"
+          app="$RUNNER_TEMP/au/Install Amp Playground.app"
+          codesign --verify --deep --strict --all-architectures "$app"
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=2 "$app"
+      - name: Publish verified AU and checksum
+        working-directory: distribution
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create amp-playground-v0.1.3 \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title 'Amp Playground 0.1.3 · Ladder Drive' --notes-file Notes.md \
+            'Amp-Playground-0.1.3-macOS-AU.zip' SHA256SUMS.txt
