@@ -37,6 +37,10 @@ const synthParameters = (settings, order) => ({
   trackingReference: Number(usesPitchTrackingReference(settings, order)),
   trackingSemitones: settings.pitchSemitones + settings.pitchCents / 100,
 });
+const ladderParameters = settings => ({
+  enabled: Number(settings.ladderEnabled), cutoff: settings.tone, resonance: settings.ladderResonance,
+  saturation: settings.ladderSaturation, envelope: settings.ladderEnvelope, poles: settings.ladderPoles,
+});
 const pitchParameters = settings => ({
   enabled: Number(settings.pitchEnabled), semitones: settings.pitchSemitones,
   cents: settings.pitchCents, mix: settings.pitchMix,
@@ -250,6 +254,31 @@ export class AmpAudio {
     this._sourceError = null;
     // UI telemetry is transient; it never enters getState(), presets, or files.
     this._pitchMonitorSide = null;
+    this._performingLadder = false;
+  }
+
+  // A camera performance temporarily overrides the active audio graph. No
+  // writes to sound settings, saved slots, or pending bar cues on every frame.
+  performLadder(pose) {
+    if (!this.context || this._disposed) return;
+    const { a, b } = this._bank;
+    const blend = this.mode === 'blend';
+    const usable = this.playing && !this.bypass && !this._queued
+      && (a.settings.ladderEnabled || (blend && b.settings.ladderEnabled));
+    const active = usable && pose != null && [pose.cutoff, pose.resonance, pose.morph].every(Number.isFinite);
+    if (!active && !this._performingLadder) return;
+    const now = this.context.currentTime;
+    for (const chain of [a, b]) {
+      if (!chain.ladder || !chain.settings.ladderEnabled) continue;
+      smooth(chain.ladder.parameters.get('cutoff'), active ? clamp(pose.cutoff, 200, 12000) : chain.settings.tone, now, 0.035);
+      smooth(chain.ladder.parameters.get('resonance'), active ? clamp(pose.resonance, 0, 0.85) : chain.settings.ladderResonance, now, 0.035);
+    }
+    if (this._queued?.kind !== 'morph') {
+      const [left, right] = mixGains(active && blend ? clamp(pose.morph) : effectiveMorph(this));
+      smooth(a.blend.gain, left, now, 0.035);
+      smooth(b.blend.gain, right, now, 0.035);
+    }
+    this._performingLadder = active;
   }
 
   setPitchMonitorSide(side) {
@@ -335,7 +364,7 @@ export class AmpAudio {
     if (this._workletReady) return true;
     if (this._dynamicsPromise) return this._dynamicsPromise;
     if (!context.audioWorklet?.addModule || !globalThis.AudioWorkletNode) {
-      this._dynamicsError = 'This browser cannot run the noise gate, pitch pedal, or guitar synth. Open the playground over HTTPS in a current Safari, Chrome, or Firefox.';
+      this._dynamicsError = 'This browser cannot run the noise gate, ladder filter, pitch pedal, or guitar synth. Open the playground over HTTPS in a current Safari, Chrome, or Firefox.';
       throw new Error(this._dynamicsError);
     }
     this._dynamicsPromise = (async () => {
@@ -351,7 +380,7 @@ export class AmpAudio {
     })().catch(error => {
       this._dynamicsPromise = null;
       this._workletReady = false;
-      this._dynamicsError = `The noise gate, pitch pedal, and guitar synth could not load. Check your connection and tap Play again. ${error.message || ''}`;
+      this._dynamicsError = `The noise gate, ladder filter, pitch pedal, and guitar synth could not load. Check your connection and tap Play again. ${error.message || ''}`;
       throw new Error(this._dynamicsError);
     });
     return this._dynamicsPromise;
@@ -362,6 +391,7 @@ export class AmpAudio {
       const settings = bank.dynamics.gate;
       const processors = [
         { id: 'gate', name: 'amp-linked-noise-gate', label: 'noise gate', data: { ...settings, enabled: Number(settings.enabled) } },
+        { id: 'ladder', name: 'amp-ladder-filter', label: 'ladder filter', data: ladderParameters(chain.settings) },
         { id: 'pitch', name: 'amp-pitch-shift', label: 'pitch pedal', data: pitchParameters(chain.settings) },
         { id: 'synth', name: 'amp-guitar-synth', label: 'guitar synth', data: synthParameters(chain.settings, chain.order) },
       ];
@@ -393,6 +423,11 @@ export class AmpAudio {
             receivedAt: performance.now(),
           } : null;
         };
+        if (id === 'ladder') {
+          chain.highpass.connect(processor);
+          processor.connect(chain.ladderWet);
+          continue;
+        }
         chain.stages[id].input.connect(processor);
         // A separate analysis-only input never rejoins the audible signal path.
         // Taking it at the bank input also avoids a feedback cycle on reorders.
@@ -601,6 +636,13 @@ export class AmpAudio {
     const tone = node(context.createBiquadFilter());
     tone.type = 'lowpass';
     tone.Q.value = 0.55;
+    // The two tone paths share the same high-pass and stage position. Keep
+    // the original biquad intact so a saved tone with Ladder off is unchanged.
+    const toneWet = node(context.createGain());
+    const ladderWet = node(context.createGain());
+    const filterOutput = node(context.createGain());
+    tone.connect(toneWet); toneWet.connect(filterOutput);
+    ladderWet.connect(filterOutput);
     const highpass = node(context.createBiquadFilter());
     highpass.type = 'highpass';
     highpass.frequency.value = 45;
@@ -635,7 +677,7 @@ export class AmpAudio {
       pitch: { input: pitchInput, output: pitchOutput },
       synth: { input: synthInput, output: synthOutput },
       drive: { input: driveInput, output: driveOutput },
-      filter: { input: highpass, output: tone },
+      filter: { input: highpass, output: filterOutput },
       delay: { input: delayInput, output: delayOutput },
       reverb: { input: reverbInput, output: reverbOutput },
     };
@@ -647,7 +689,7 @@ export class AmpAudio {
     for (const id of bank.order) { previous.connect(stages[id].input); previous = stages[id].output; }
     previous.connect(pathTrim);
     pathTrim.connect(hardGuard); hardGuard.connect(hardLevel); hardLevel.connect(blend); blend.connect(bank.output);
-    return { highpass, hardInput, hardGuard, hardLevel, shaper, stages, order: bank.order, gate: null, pitch: null, synth: null, settings: null, compressor, compressorMakeup, compressorWet, compressorDry, drive, driveTrim, linear, saturated, tone, delay, feedback, delayWet, reverbWet, blend, pathTrim };
+    return { highpass, toneWet, ladderWet, ladder: null, hardInput, hardGuard, hardLevel, shaper, stages, order: bank.order, gate: null, pitch: null, synth: null, settings: null, compressor, compressorMakeup, compressorWet, compressorDry, drive, driveTrim, linear, saturated, tone, delay, feedback, delayWet, reverbWet, blend, pathTrim };
   }
 
   _applyParameters(chain, preset, at = this.context.currentTime, initial = false) {
@@ -675,17 +717,19 @@ export class AmpAudio {
     apply(chain.linear.gain, 1 - distortionMix);
     apply(chain.saturated.gain, distortionMix);
     apply(chain.tone.frequency, preset.tone);
+    apply(chain.toneWet.gain, preset.ladderEnabled ? 0 : 1, 0.012);
+    apply(chain.ladderWet.gain, preset.ladderEnabled ? 1 : 0, 0.012);
     apply(chain.delayWet.gain, preset.delay);
     apply(chain.feedback.gain, preset.feedback);
     apply(chain.reverbWet.gain, preset.reverb);
     apply(chain.delay.delayTime, this._delaySeconds(preset), 0.06);
-    for (const [processor, parameters] of [[chain.pitch, pitchParameters(preset)], [chain.synth, synthParameters(preset, chain.order)]]) {
+    for (const [processor, parameters] of [[chain.ladder, ladderParameters(preset)], [chain.pitch, pitchParameters(preset)], [chain.synth, synthParameters(preset, chain.order)]]) {
       if (!processor) continue;
       for (const [key, value] of Object.entries(parameters)) {
         const parameter = processor.parameters.get(key);
-        // Enumerations switch at a single instant; DSP handles voice/ratio
-        // transitions. The internal tracking offset also smooths in the DSP.
-        if (['wave', 'wave2', 'octave', 'octave2', 'semitones', 'trackingReference', 'trackingSemitones', 'correctionEnabled'].includes(key) || key.startsWith('correctionNote')) {
+        // The ladder smooths its own controls at sample rate. Only its enable
+        // follows the graph crossfade. Synth and pitch smooth enum changes.
+        if ((processor === chain.ladder && key !== 'enabled') || ['wave', 'wave2', 'octave', 'octave2', 'semitones', 'trackingReference', 'trackingSemitones', 'correctionEnabled'].includes(key) || key.startsWith('correctionNote')) {
           if (initial) parameter.value = value;
           else { hold(parameter, at); parameter.setValueAtTime(value, at); }
         } else apply(parameter, value, key === 'enabled' ? 0.012 : 0.025);
@@ -969,6 +1013,7 @@ export class AmpAudio {
 
   cancelQueued() {
     this._settleQueue();
+    this.performLadder(null);
     if (!this._queued) return;
     const hadTone = this._queued.kind === 'tone';
     this._queued = null;

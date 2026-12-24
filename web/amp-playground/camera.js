@@ -5,6 +5,9 @@ const HOLD_MS = 520;
 const FIST_HOLD_MS = 650;
 const RELEASE_MS = 240;
 const FRAME_MS = 80;
+const STALE_MS = 320;
+const SLOTS_READY = 'Camera ready. Hold 1–5 fingers for a slot. Close your fist for effects off.';
+const LADDER_READY = 'Ladder ready. Show your palm with your thumb and index finger in view.';
 const FINGERS = [[5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
 const CONNECTIONS = [
   [0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8],
@@ -93,10 +96,8 @@ function thumbPose(points, palmWidth, palmLength) {
   return { state: raised ? 1 : resting || closed ? 0 : null, closed, fromMiddle };
 }
 
-// Count all five fingers, including the thumb. Raised/resting classifications
-// use finger geometry, not screen-up or handedness. Ambiguous or incomplete
-// landmarks remain null; only a separate deliberate-fist test can return zero.
-function classifyGesture(landmarks, worldLandmarks, aspect) {
+// Both modes require a complete, visible palm at a usable scale.
+function handGeometry(landmarks, worldLandmarks, aspect) {
   if (!completeLandmarks(landmarks)) return null;
   if (landmarks.some(point => point.x < 0.01 || point.x > 0.99 || point.y < 0.01 || point.y > 0.99)) return null;
   // Tiny, edge-on or clipped hands cannot safely trigger effects bypass.
@@ -115,8 +116,18 @@ function classifyGesture(landmarks, worldLandmarks, aspect) {
     : landmarks.map(point => ({ x: point.x * ratio, y: point.y, z: (point.z || 0) * ratio }));
   const palmWidth = distance(points[5], points[17]);
   const palmLength = distance(points[0], points[9]);
-  if (palmWidth < 0.00001 || palmLength < 0.00001
+  if (!Number.isFinite(palmWidth) || !Number.isFinite(palmLength) || palmWidth < 0.00001 || palmLength < 0.00001
     || palmWidth / palmLength < 0.45 || palmWidth / palmLength > 2.2) return null;
+  return { points, palmWidth, palmLength, hasWorld, projected, projectedWidth, projectedLength };
+}
+
+// Count all five fingers, including the thumb. Raised/resting classifications
+// use finger geometry, not screen-up or handedness. Ambiguous or incomplete
+// landmarks remain null; only a separate deliberate-fist test can return zero.
+function classifyGesture(landmarks, worldLandmarks, aspect) {
+  const hand = handGeometry(landmarks, worldLandmarks, aspect);
+  if (!hand) return null;
+  const { points, palmWidth, palmLength, hasWorld, projected, projectedWidth, projectedLength } = hand;
   const fingers = FINGERS.map(indices => {
     const pose = fingerPose(points, indices, palmLength);
     if (!pose || pose.state !== null || !hasWorld) return pose;
@@ -138,6 +149,32 @@ function classifyGesture(landmarks, worldLandmarks, aspect) {
   if (thumb.state === null) return null;
   const count = fingers.reduce((total, pose) => total + pose.state, thumb.state);
   return count > 0 || (thumb.closed && fingers.every(pose => pose.closed)) ? count : null;
+}
+
+// Continuous gestures can pass through poses with no definite finger count.
+// Measure spread in palm units so changing distance from the camera is benign.
+function ladderPosition(landmarks, worldLandmarks, aspect, previous) {
+  const hand = handGeometry(landmarks, worldLandmarks, aspect);
+  if (!hand) return null;
+  const { points, palmWidth, palmLength } = hand;
+  if (!thumbPose(points, palmWidth, palmLength) || !fingerPose(points, FINGERS[0], palmLength)) return null;
+  const spread = distance(points[4], points[8]) / Math.sqrt(palmWidth * palmLength);
+  if (!Number.isFinite(spread) || spread > 3) return null;
+  // Use the middle of the palm, independent of extended fingertips. Mirror
+  // horizontal movement once to match the selfie preview.
+  const center = axis => (4 * landmarks[0][axis] + landmarks[5][axis] + landmarks[9][axis]
+    + landmarks[13][axis] + landmarks[17][axis]) / 8;
+  const smooth = (value, prior) => {
+    const next = Math.min(1, Math.max(0, value));
+    if (prior == null) return next;
+    if (Math.abs(next - prior) < 0.006) return next === 0 || next === 1 ? next : prior;
+    return prior + 0.58 * (next - prior);
+  };
+  return {
+    height: smooth((0.82 - center('y')) / 0.54, previous?.height),
+    spread: smooth((spread - 0.08) / 1.3, previous?.spread),
+    morph: smooth((0.85 - center('x')) / 0.7, previous?.morph),
+  };
 }
 
 function hasWebGL() {
@@ -171,13 +208,15 @@ function failureMessage(error) {
  * Optional camera controller. start() returns true once tracking is running,
  * false after cancellation/failure. No camera or model work occurs on creation.
  * onGesture receives 1..5 for performance slots and 0 only for a closed fist.
+ * setLadderMode(true) replaces cue detection with onLadder({cutoff, resonance,
+ * morph}). A null reading releases the temporary performance override.
  * onProgress receives {gesture: null|0|1|2|3|4|5, progress: 0..1}; null clears.
  * A new stable pose can follow another without lowering the hand. An unchanged
  * pose triggers once; lowering the hand rearms that same pose.
  * The video is mirrored here. The overlay already mirrors its coordinates, so
  * the canvas must not receive a second CSS scaleX(-1).
  */
-export function createGestureCamera({ video, canvas, onGesture, onStatus, onProgress } = {}) {
+export function createGestureCamera({ video, canvas, onGesture, onStatus, onProgress, onLadder } = {}) {
   if (!video) throw new TypeError('A video element is required for camera gestures.');
   let generation = 0;
   let active = false;
@@ -192,6 +231,8 @@ export function createGestureCamera({ video, canvas, onGesture, onStatus, onProg
   let candidateSince = 0;
   let latched = null;
   let releaseSince = null;
+  let ladderMode = false;
+  let position = null;
   let lastStatus = '';
   const closedDetectors = new WeakSet();
   const originalTransform = video.style.transform;
@@ -209,13 +250,27 @@ export function createGestureCamera({ video, canvas, onGesture, onStatus, onProg
     if (context) context.clearRect(0, 0, canvas.width, canvas.height);
   }
 
+  function releaseLadder() {
+    if (!position) return;
+    position = null;
+    onLadder?.(null);
+  }
+
   function resetPose() {
+    releaseLadder();
     candidate = null;
     candidateSince = 0;
     latched = null;
     releaseSince = null;
     onProgress?.({ gesture: null, progress: 0 });
     clearOverlay();
+  }
+
+  function setLadderMode(enabled) {
+    if (disposed || ladderMode === Boolean(enabled)) return;
+    ladderMode = Boolean(enabled);
+    resetPose();
+    if (active) status('ready', ladderMode ? LADDER_READY : SLOTS_READY);
   }
 
   function closeDetector(instance) {
@@ -285,6 +340,14 @@ export function createGestureCamera({ video, canvas, onGesture, onStatus, onProg
       context.lineTo(points[b].x, points[b].y);
     }
     context.stroke();
+    if (position) {
+      context.strokeStyle = '#bcf4a2';
+      context.lineWidth = 3;
+      context.beginPath();
+      context.moveTo(points[4].x, points[4].y);
+      context.lineTo(points[8].x, points[8].y);
+      context.stroke();
+    }
     for (const point of points) {
       context.beginPath();
       context.arc(point.x, point.y, 2.3, 0, Math.PI * 2);
@@ -308,7 +371,7 @@ export function createGestureCamera({ video, canvas, onGesture, onStatus, onProg
       onProgress?.({ gesture: null, progress: 0 });
       status(hasHand ? 'tracking' : 'ready', hasHand
         ? 'Face your palm forward. Hold your raised fingers steady; the others can curl naturally.'
-        : 'Camera ready. Hold 1–5 fingers for a slot; close your fist for effects off.');
+        : SLOTS_READY);
       return 0;
     }
     releaseSince = null;
@@ -336,8 +399,13 @@ export function createGestureCamera({ video, canvas, onGesture, onStatus, onProg
 
   function frame(timestamp, run) {
     if (!active || run !== generation) return;
+    if (position && timestamp - lastFrameAt > STALE_MS) {
+      releaseLadder();
+      clearOverlay();
+      status('ready', 'Ladder paused. Waiting for fresh camera frames.');
+    }
     if (timestamp - lastFrameAt >= FRAME_MS && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
-      if (timestamp - lastFrameAt > 320) {
+      if (timestamp - lastFrameAt > STALE_MS) {
         // A stalled/hidden feed does not count toward a stable hold.
         candidate = null;
         candidateSince = timestamp;
@@ -347,9 +415,23 @@ export function createGestureCamera({ video, canvas, onGesture, onStatus, onProg
       try {
         const result = detector.detectForVideo(video, timestamp);
         const hand = result?.landmarks?.[0];
-        const gesture = classifyGesture(hand, result?.worldLandmarks?.[0], (video.videoWidth || 640) / (video.videoHeight || 480));
-        const progress = trackGesture(gesture, Boolean(hand), timestamp);
-        drawHand(hand, progress);
+        const world = result?.worldLandmarks?.[0];
+        const aspect = (video.videoWidth || 640) / (video.videoHeight || 480);
+        if (ladderMode) {
+          const next = ladderPosition(hand, world, aspect, position);
+          if (next) {
+            position = next;
+            onLadder?.({ cutoff: 250 * 24 ** next.height, resonance: 0.85 * next.spread, morph: next.morph });
+            status('tracking', 'Tracking your palm. The green line follows your finger spread.');
+          } else {
+            releaseLadder();
+            status('ready', LADDER_READY);
+          }
+          drawHand(hand, 0);
+        } else {
+          const gesture = classifyGesture(hand, world, aspect);
+          drawHand(hand, trackGesture(gesture, Boolean(hand), timestamp));
+        }
       } catch (error) {
         generation += 1;
         release();
@@ -442,7 +524,7 @@ export function createGestureCamera({ video, canvas, onGesture, onStatus, onProg
       }
       resetPose();
       active = true;
-      status('ready', 'Camera ready. Hold 1–5 fingers for a slot; close your fist for effects off.');
+      status('ready', ladderMode ? LADDER_READY : SLOTS_READY);
       animation = requestAnimationFrame(timestamp => frame(timestamp, run));
       return true;
     } catch (error) {
@@ -485,5 +567,5 @@ export function createGestureCamera({ video, canvas, onGesture, onStatus, onProg
 
   window.addEventListener('pagehide', stop);
   document.addEventListener('visibilitychange', onVisibilityChange);
-  return { start, stop, dispose, get active() { return active; } };
+  return { start, stop, setLadderMode, dispose, get active() { return active; } };
 }

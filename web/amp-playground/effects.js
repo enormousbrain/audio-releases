@@ -2,6 +2,9 @@
 // The models provide starting points; each A/B side keeps its own settings.
 export const normalizeMode = value => value === 'single' ? 'single' : 'blend';
 export const effectiveMorph = sound => normalizeMode(sound.mode) === 'single' ? 0 : sound.morph;
+export const LADDER_DEFAULTS = Object.freeze({
+  ladderEnabled: false, ladderResonance: 0.46, ladderSaturation: 0.24, ladderEnvelope: 0.5, ladderPoles: 4,
+});
 export const SYNTH_DEFAULTS = Object.freeze({
   synthEnabled: false,
   synthMix: 0.65,
@@ -37,6 +40,9 @@ export const PRESETS = Object.freeze([
   Object.freeze({ id: 'synth-bass', name: 'Sub circuit', description: 'Triangle and sine, one octave below your guitar.', drive: 0.12, tone: 3100, delay: 0, feedback: 0, reverb: 0.04, synthEnabled: true, synthMix: 1, synthWave: 'triangle', synthOctave: -1, synthOctave2: -1, synthCutoff: 950, synthResonance: 1, synthAttack: 0.006, synthRelease: 0.14, synthGlide: 0.04 }),
   Object.freeze({ id: 'synth-pad', name: 'Soft current', description: 'Two gently detuned saws with a soft single-note swell.', drive: 0, tone: 6600, delay: 0.25, feedback: 0.36, reverb: 0.38, synthEnabled: true, synthMix: 0.8, synthWave: 'saw', synthWave2: 'saw', synthDetune: 7, synthOscMix: 0.5, synthCutoff: 2400, synthResonance: 0.7, synthAttack: 0.16, synthRelease: 0.55, synthGlide: 0.08 }),
   Object.freeze({ id: 'hard-fuzz', name: 'Hard Fuzz', description: 'Asymmetric hard clipping with a raw, ragged edge.', drive: 1, tone: 5000, delay: 0, feedback: 0, reverb: 0, hardFuzz: true }),
+  Object.freeze({ id: 'ladder-drive', name: 'Ladder Drive', description: 'A resonant growl that opens as you dig in.',
+    drive: 0.42, tone: 1150, delay: 0, feedback: 0, reverb: 0.06,
+    ladderEnabled: true, ladderResonance: 0.58, ladderSaturation: 0.32, ladderEnvelope: 0.66 }),
 ]);
 
 export const EFFECT_STAGES = Object.freeze([
@@ -70,6 +76,7 @@ export function effectDefaults(presetId = 'warm') {
     delayTime: 0.31,
     delaySync: true,
     delayBeats: 0.75,
+    ...Object.fromEntries(Object.entries(LADDER_DEFAULTS).map(([key, value]) => [key, preset[key] ?? value])),
     ...Object.fromEntries(Object.entries(SYNTH_DEFAULTS).map(([key, value]) => [key, preset[key] ?? value])),
     ...Object.fromEntries(Object.entries(PITCH_DEFAULTS).map(([key, value]) => [key, preset[key] ?? value])),
     ...CORRECTION_DEFAULTS,
@@ -83,6 +90,11 @@ function normalizeSide(value, presetId) {
     hardFuzz: typeof source.hardFuzz === 'boolean' ? source.hardFuzz : defaults.hardFuzz,
     drive: number(source.drive, defaults.drive, 0, 1),
     tone: number(source.tone, defaults.tone, 200, 12000),
+    ladderEnabled: typeof source.ladderEnabled === 'boolean' ? source.ladderEnabled : defaults.ladderEnabled,
+    ladderResonance: number(source.ladderResonance, defaults.ladderResonance, 0, 1),
+    ladderSaturation: number(source.ladderSaturation, defaults.ladderSaturation, 0, 1),
+    ladderEnvelope: number(source.ladderEnvelope, defaults.ladderEnvelope, 0, 1),
+    ladderPoles: [2, 4].includes(source.ladderPoles) ? source.ladderPoles : defaults.ladderPoles,
     delay: number(source.delay, defaults.delay, 0, 0.8),
     feedback: number(source.feedback, defaults.feedback, 0, 0.8),
     reverb: number(source.reverb, defaults.reverb, 0, 0.8),

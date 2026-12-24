@@ -58,7 +58,7 @@ export function createEffectEditor({ getState, onChange, onModel, onReset, onMor
   function sync(state = getState()) {
     if (state.mode === 'single') side = 'a';
     const effect = values(state);
-    const signature = JSON.stringify([side, state.mode, model(state), effect, state.morph, state.bpm, state.bypass]);
+    const signature = JSON.stringify([side, state.mode, model(state), effect, state.morph, state.bpm, state.bypass, state.order]);
     if (signature !== lastSignature) {
       lastSignature = signature;
       text($('editor-title'), state.mode === 'single' ? 'Customize your sound' : `Customize Tone ${side.toUpperCase()}`);
@@ -87,6 +87,14 @@ export function createEffectEditor({ getState, onChange, onModel, onReset, onMor
         input.setAttribute('aria-valuetext', key === 'synthOscMix' ? `${Math.round((1 - effect[key]) * 100)} percent oscillator 1, ${Math.round(effect[key] * 100)} percent oscillator 2` : label);
       }
       choices.forEach(input => { input.value = effect[input.dataset.effectChoice]; });
+      $('ladder-enabled').setAttribute('aria-checked', String(effect.ladderEnabled));
+      text($('ladder-enabled').querySelector('span'), effect.ladderEnabled ? 'On' : 'Off');
+      $('ladder-controls').hidden = !effect.ladderEnabled;
+      text($('filter-label'), effect.ladderEnabled ? 'Cutoff' : 'Tone filter');
+      const position = state.order.indexOf('filter') < state.order.indexOf('drive') ? 'before' : 'after';
+      text($('filter-help'), effect.ladderEnabled
+        ? `Tone filter is ${position} Drive. ${effect.ladderEnvelope === 0 ? 'Pick response is off.' : effect.tone >= 12000 ? 'Lower the cutoff to leave room for pick response.' : 'Harder picking opens the filter.'}`
+        : 'Turn on Ladder for a resonant, pick-sensitive filter.');
       $('pitch-enabled').setAttribute('aria-checked', String(effect.pitchEnabled));
       text($('pitch-enabled').querySelector('span'), effect.pitchEnabled ? 'On' : 'Off');
       $('pitch-controls').hidden = !effect.pitchEnabled;
@@ -149,6 +157,7 @@ export function createEffectEditor({ getState, onChange, onModel, onReset, onMor
   $('editor-model').addEventListener('change', event => onModel(side, event.target.value));
   inputs.forEach(input => input.addEventListener('input', () => onChange(side, { [input.dataset.effect]: Number(input.value) / Number(input.dataset.scale || 1) })));
   choices.forEach(input => input.addEventListener('change', () => onChange(side, { [input.dataset.effectChoice]: input.dataset.valueType === 'number' ? Number(input.value) : input.value })));
+  $('ladder-enabled').addEventListener('click', () => onChange(side, { ladderEnabled: !values(getState()).ladderEnabled }));
   $('synth-enabled').addEventListener('click', () => onChange(side, { synthEnabled: !values(getState()).synthEnabled }));
   $('pitch-enabled').addEventListener('click', () => onChange(side, { pitchEnabled: !values(getState()).pitchEnabled }));
   $('correction-enabled').addEventListener('click', () => onChange(side, { correctionEnabled: !values(getState()).correctionEnabled }));

@@ -2,6 +2,7 @@ import { LinkedNoiseGate } from './gate-dsp.js';
 // Register the complete processor family with one awaited module load.
 import './pitch-worklet.js';
 import './synth-worklet.js';
+import './ladder-worklet.js';
 
 class AmpNoiseGateProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {

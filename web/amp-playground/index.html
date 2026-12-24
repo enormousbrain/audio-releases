@@ -15,7 +15,7 @@
   <header class="masthead">
     <a class="brand" href="https://enormousbrain.com/" aria-label="Amp collection"><span class="brand-mark" aria-hidden="true"></span><span>amp studio<small>ENORMOUS BRAIN</small></span></a>
     <div class="header-title">A LITTLE VOLUME. A LOT OF CHARACTER.</div>
-    <nav aria-label="Project navigation"><a class="collection-link" href="https://enormousbrain.com/">The collection</a><a class="plugin-alpha-link" href="https://github.com/enormousbrain/audio-releases/releases/download/amp-playground-v0.1.2/Amp-Playground-0.1.2-macOS-AU.pkg" title="Signed and notarized macOS Audio Unit">Download macOS AU</a></nav>
+    <nav aria-label="Project navigation"><a class="collection-link" href="https://enormousbrain.com/">The collection</a><a class="plugin-alpha-link" href="https://github.com/enormousbrain/audio-releases/releases/download/amp-playground-v0.1.3/Amp-Playground-0.1.3-macOS-AU.zip" title="Amp Playground 0.1.3 · Signed and notarized Mac AU installer (.zip)">Download macOS AU</a></nav>
   </header>
 
   <main class="studio-layout">
@@ -57,7 +57,18 @@
         <div class="knob-control"><span id="reverb-label">Reverb</span><div class="effect-knob" id="reverb-knob" role="slider" tabindex="0" aria-labelledby="reverb-label" aria-describedby="knob-help" aria-valuemin="0" aria-valuemax="80" aria-valuenow="15" data-knob="reverb" data-max="80"><i></i></div><output id="reverb-amount">15%</output></div>
       </div>
       <p class="knob-help" id="knob-help">Drag knobs up or down. Arrow keys fine-tune.</p>
-      <div class="editor-section"><div class="parameter"><div><label for="effect-tone">Tone filter</label><output id="effect-tone-value" for="effect-tone"></output></div><input id="effect-tone" data-effect="tone" type="range" min="200" max="12000" step="50" value="3900"></div><p class="editor-help">Lower for a darker sound. Higher for more bite.</p></div>
+      <section class="synth-section ladder-section" aria-labelledby="ladder-title">
+        <div class="synth-heading"><h3 id="ladder-title">Ladder filter</h3><button id="ladder-enabled" class="effect-switch" role="switch" aria-checked="false" aria-label="Ladder filter" aria-controls="ladder-controls" aria-describedby="filter-help"><span>Off</span><i aria-hidden="true"></i></button></div>
+        <div class="parameter"><div><label id="filter-label" for="effect-tone">Tone filter</label><output id="effect-tone-value" for="effect-tone"></output></div><input id="effect-tone" data-effect="tone" type="range" min="200" max="12000" step="50" value="3900"></div>
+        <div id="ladder-controls" hidden>
+          <div class="parameter"><div><label for="effect-ladderResonance">Resonance</label><output id="effect-ladderResonance-value" for="effect-ladderResonance"></output></div><input id="effect-ladderResonance" data-effect="ladderResonance" type="range" min="0" max="100" step="1" data-scale="100"></div>
+          <div class="parameter"><div><label for="effect-ladderSaturation">Saturation</label><output id="effect-ladderSaturation-value" for="effect-ladderSaturation"></output></div><input id="effect-ladderSaturation" data-effect="ladderSaturation" type="range" min="0" max="100" step="1" data-scale="100"></div>
+          <div class="parameter"><div><label for="effect-ladderEnvelope">Pick response</label><output id="effect-ladderEnvelope-value" for="effect-ladderEnvelope"></output></div><input id="effect-ladderEnvelope" data-effect="ladderEnvelope" type="range" min="0" max="100" step="1" data-scale="100"></div>
+          <label class="field-label" for="ladder-poles">Slope</label>
+          <div class="select-wrap"><select id="ladder-poles" data-effect-choice="ladderPoles" data-value-type="number"><option value="2">2 poles · 12 dB/oct</option><option value="4">4 poles · 24 dB/oct</option></select></div>
+        </div>
+        <p id="filter-help" class="editor-help">Turn on Ladder for a resonant, pick-sensitive filter.</p>
+      </section>
       <section class="synth-section pitch-section" aria-labelledby="pitch-title">
         <h3 id="pitch-title">Pitch / tune</h3>
         <div class="synth-heading pitch-subheading"><h4 id="correction-title">Pitch correction</h4><button id="correction-enabled" class="effect-switch" role="switch" aria-checked="false" aria-label="Pitch correction" aria-controls="correction-controls" aria-describedby="correction-help"><span>Off</span><i aria-hidden="true"></i></button></div>
@@ -173,7 +184,7 @@
           <label class="field-label" for="library-preset">Explore the library</label>
           <div class="library-picker"><div class="select-wrap"><select id="library-preset"></select></div><button id="load-preset" class="small-button">Load tone</button></div>
           <p id="library-description" class="panel-hint"></p>
-          <div class="save-preset"><label class="field-label" for="preset-name">Save the current tone</label><div class="save-preset-row"><input id="preset-name" type="text" maxlength="80" placeholder="Name your sound" autocomplete="off" aria-describedby="preset-name-help"><button id="save-preset" class="small-button">Save</button></div><p id="preset-name-help" class="panel-hint">Use up to 40 characters. Save keeps Single or Blend mode, both tones, effect settings, dynamics, and signal order in this browser’s library.</p><button id="export-tone" class="small-button">Download current tone</button><p class="panel-hint">Use the name above, or keep the current sound’s name. The file includes your correction notes and opens in Amp Playground 0.1.1 or later. Older sound files still import.</p></div>
+          <div class="save-preset"><label class="field-label" for="preset-name">Save the current tone</label><div class="save-preset-row"><input id="preset-name" type="text" maxlength="80" placeholder="Name your sound" autocomplete="off" aria-describedby="preset-name-help"><button id="save-preset" class="small-button">Save</button></div><p id="preset-name-help" class="panel-hint">Use up to 40 characters. Save keeps Single or Blend mode, both tones, effect settings, dynamics, and signal order in this browser’s library.</p><button id="export-tone" class="small-button">Download current tone</button><p class="panel-hint">Use the name above, or keep the current sound’s name. New tones and banks include Ladder settings and require Amp Playground 0.1.3 or later. Older sounds still import.</p></div>
           <div class="section-heading slot-heading"><h2>Your gesture bank</h2><button id="reset-slots" class="text-button">Reset slots</button></div>
           <div class="slot-assignments">
             <label for="slot-1"><b>1</b><span class="visually-hidden">Preset for one finger</span><span class="select-wrap"><select id="slot-1" data-assign-slot="1"></select></span></label>
@@ -199,7 +210,7 @@
               <p id="preset-import-detail" class="panel-hint"></p>
               <div class="preset-file-actions"><button id="apply-preset-import" class="small-button">Add tone to library</button><button id="cancel-preset-import" class="text-button">Cancel</button></div>
             </div>
-            <p class="panel-hint">Browser and native drive, room, and dynamics can sound different. Live keeps original-audio pitch settings in the file, but only Studio and the browser play that pitch effect.</p>
+            <p class="panel-hint">New files need a plug-in with version 5 preset support. Older presets still load here. Live keeps original-audio pitch settings in the file, but only Studio and the browser play that pitch effect.</p>
           </section>
         </section>
 
@@ -218,17 +229,28 @@
 
         <section id="panel-camera" role="tabpanel" aria-labelledby="tab-camera" hidden>
           <div class="section-heading"><h2>Your hands. Your next sound.</h2></div>
+          <label class="field-label" for="camera-mode">Hand control</label>
+          <div class="select-wrap"><select id="camera-mode" autocomplete="off"><option value="slots">Preset slots</option><option value="ladder">Ladder performance</option></select></div>
+          <div id="camera-ladder-help" hidden>
+            <p class="body-copy">Raise your palm to open the filter. Spread your thumb and index finger to add resonance. In Blend, move left or right to mix A and B.</p>
+            <p class="panel-hint">Move out of view to return to your settings. Slot and fist gestures are paused in this mode.</p>
+            <p id="ladder-live" class="camera-cue" aria-live="off"></p>
+          </div>
+          <div id="camera-slots-help">
           <p class="body-copy">Hold up one to five fingers to select that slot. Hold steady until recognized. Choose immediate changes or bar timing below. A closed fist always turns effects off immediately.</p>
           <div class="preset-timing">
             <div class="preset-timing-heading"><span>On the next bar</span><button id="bar-sync-camera" class="effect-switch" data-bar-sync role="switch" aria-checked="false" aria-label="Change presets on the next bar" aria-describedby="camera-timing-help"><span>Off</span><i aria-hidden="true"></i></button></div>
             <p class="cue-mode" id="camera-timing-help">Presets change immediately. Enable to wait for beat 1.</p>
             <p class="camera-cue" id="camera-cue" hidden></p>
           </div>
+          </div>
           <div class="camera-preview" id="camera-preview"><video id="camera-video" autoplay playsinline muted aria-label="Your camera preview"></video><canvas id="camera-overlay" aria-hidden="true"></canvas><div class="camera-placeholder" id="camera-placeholder"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="14" width="34" height="25" rx="6"/><path d="m17 14 3-5h8l3 5"/><circle cx="24" cy="26" r="7"/></svg><span>Camera is off</span></div><span class="gesture-badge" id="gesture-badge" hidden></span><div class="gesture-progress" aria-hidden="true"><i id="gesture-progress"></i></div></div>
           <button id="camera-toggle" class="primary-button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></svg><span>Enable camera</span></button>
           <p id="camera-status" class="camera-status" role="status">Optional. Frames are processed on your device. No recording or uploads.</p>
+          <div id="camera-slot-guide">
           <div class="gesture-guide"><div><b>1–5</b><span>Raised fingers<br><strong>Your assigned slot</strong></span></div><div><b>✊</b><span>Closed fist<br><strong>Hold for effects off</strong></span></div></div>
           <p class="panel-hint">Keyboard 1–5 and the five slot buttons do the same thing. Press 0 for effects off. Face your whole palm forward in good light, raise your fingers, and let the others curl naturally. Hold steady until the indicator fills.</p>
+          </div>
         </section>
         <p id="app-status" class="app-status" role="status"></p>
         <div class="control-footer"><span>MADE FOR CURIOUS HANDS.</span><a class="robot-link" href="https://enormousbrain.com/">Lil Bot Studio</a></div>

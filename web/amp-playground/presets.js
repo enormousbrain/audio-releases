@@ -16,7 +16,7 @@ const tone = (id, name, presetA, presetB, morph) => {
   Object.freeze(effects.b);
   Object.freeze(effects);
   const order = Object.freeze(normalizeOrder());
-  return Object.freeze({ id, name, presetA, presetB, morph, mode: presetA === 'hard-fuzz' ? 'single' : 'blend', dynamics, effects, order, factory: true });
+  return Object.freeze({ id, name, presetA, presetB, morph, mode: ['hard-fuzz', 'ladder-drive'].includes(presetA) ? 'single' : 'blend', dynamics, effects, order, factory: true });
 };
 export const FACTORY_PRESETS = Object.freeze([
   tone('warm-room', 'Warm room', 'warm', 'clean', 0),
@@ -33,6 +33,7 @@ export const FACTORY_PRESETS = Object.freeze([
   tone('soft-current', 'Soft current', 'synth-pad', 'clean', 0),
   tone('guitar-to-synth', 'Guitar to synth', 'clean', 'synth-lead', 0.55),
   tone('hard-fuzz', 'Hard Fuzz', 'hard-fuzz', 'warm', 0),
+  tone('ladder-drive', 'Ladder Drive', 'ladder-drive', 'clean', 0),
 ]);
 export const DEFAULT_SLOTS = Object.freeze(['warm-room', 'velvet-fuzz', 'orbit', 'fuzz-in-space', 'glass-house']);
 const models = new Set(PRESETS.map(preset => preset.id));

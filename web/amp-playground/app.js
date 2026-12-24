@@ -25,6 +25,7 @@ async function boot() {
   let grid = true;
   let disposed = false;
   let cameraRequested = false;
+  let ladderPose = null;
   let playingRequest = false;
   let loadingAudio = false;
   let lastFrame = 0;
@@ -326,6 +327,10 @@ async function boot() {
   const camera = createGestureCamera({
     video: $('camera-video'),
     canvas: $('camera-overlay'),
+    onLadder: pose => {
+      ladderPose = pose;
+      engine.performLadder(pose);
+    },
     onGesture: number => {
       if (number === 0) effectsOff();
       else if (number >= 1 && number <= 5) cueSlot(number);
@@ -432,7 +437,19 @@ async function boot() {
     syncTiming(state);
     editor.sync(state);
     const slot = currentSlot(state);
-    scene?.update({ ...state, morph: effectiveMorph(state), presetSlot: slot, queuedPresetSlot: state.queued?.tone?.slot ?? null, queuedMorph: state.queued?.morph ?? null });
+    const handControl = $('camera-mode').value === 'ladder';
+    const ladderOn = state.effects.a.ladderEnabled || (state.mode === 'blend' && state.effects.b.ladderEnabled);
+    const gesture = handControl && ladderOn && !state.queued && state.playing && !state.bypass ? ladderPose : null;
+    if (handControl) {
+      const mix = state.mode === 'blend' && gesture ? ' · ' + describeMorph(gesture.morph) : '';
+      setText($('ladder-live'), !ladderOn ? 'Choose Ladder Drive or enable Ladder filter in Tone.'
+        : state.bypass ? 'Leave clean comparison to hear the filter.'
+        : !state.playing ? 'Press Play to hear the filter.'
+        : state.queued ? 'Waiting for the next sound.'
+        : gesture ? Math.round(gesture.cutoff) + ' Hz · Resonance ' + Math.round(gesture.resonance * 100) + '%' + mix
+        : 'Using your tone settings.');
+    }
+    scene?.update({ ...state, morph: gesture && state.mode === 'blend' ? gesture.morph : effectiveMorph(state), presetSlot: slot, queuedPresetSlot: state.queued?.tone?.slot ?? null, queuedMorph: state.queued?.morph ?? null });
     const isPlaying = state.playing;
     $('audio-state').dataset.playing = String(isPlaying);
     const startingAudio = playingRequest && !isPlaying;
@@ -729,6 +746,13 @@ async function boot() {
       setStatus(event.target.value ? engine.getState().quantize ? 'Tempo set. Presets sync to beat 1 while playing. Playback speed stays the same.' : 'Tempo set for echo timing. Presets still change immediately; enable “On the next bar” to sync them.' : 'Tempo cleared. Presets change immediately.');
     } catch (error) { event.target.setCustomValidity(error.message); event.target.reportValidity(); setStatus(error.message); }
   });
+  $('camera-mode').value = 'slots';
+  $('camera-mode').addEventListener('change', () => {
+    const ladder = $('camera-mode').value === 'ladder';
+    $('camera-slots-help').hidden = $('camera-slot-guide').hidden = ladder;
+    $('camera-ladder-help').hidden = !ladder;
+    camera.setLadderMode(ladder);
+  });
   $('camera-toggle').addEventListener('click', async () => {
     if (cameraRequested || camera.active) { cameraRequested = false; camera.stop(); return; }
     cameraRequested = true;
@@ -819,7 +843,7 @@ async function boot() {
   } catch (error) {
     $('scene-loading').hidden = true;
     const image = document.createElement('img');
-    image.src = '../../assets/amp-family.webp';
+    image.src = 'https://enormousbrain.com/lil-bot/assets/amp-family.webp';
     image.alt = 'QUAD, DUO, and SUB amp concepts. Sound controls are available beside this illustration.';
     image.style.cssText = 'width:100%;height:100%;object-fit:contain';
     $('amp-viewport').replaceChildren(image);

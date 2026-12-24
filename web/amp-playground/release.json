@@ -1,7 +1,7 @@
 {
   "product": "amp-playground",
-  "version": "0.1.2",
-  "sourceCommit": "4a40f0b1a8f07a2408d0011b55c3f2884259f5b1",
+  "version": "0.1.3",
+  "sourceCommit": "d2a913bca89126a0ad01099ca1b78ddb10d63b4c",
   "requiredFiles": [
     "app.js",
     "audio.js",
@@ -15,6 +15,8 @@
     "gate-dsp.js",
     "gate-worklet.js",
     "index.html",
+    "ladder-dsp.js",
+    "ladder-worklet.js",
     "note-anchor.js",
     "pitch-dsp.js",
     "pitch-worklet.js",
@@ -41,27 +43,29 @@
     "vendor/three/three.module.js"
   ],
   "sha256": {
-    "app.js": "b4ec5f77568041b638ed2c05a2b3c9c139c8ef1754b39a2988be59ea7656c62b",
-    "audio.js": "528bd22469373ef657985c9c7b3ad3b1342c037324e92cc570850382f3ddaf5d",
+    "app.js": "bce93cf32871224c5b7ddc426889391f7f4b3debacb665dd46247b401bb1483c",
+    "audio.js": "df3e6066075a9e4d1e1809210e82ac4628b78256fe58b43e8c4da736cf8acd72",
     "audio/weird-pretty-riff.wav": "09b646f72aecd1221d6e9b3c34e6e78610ac0647137015820c7c7919409ddca9",
-    "camera.js": "897e349b4fd79210abb000208174c5d0215d2cea9457fec9db14cf2d106683f4",
+    "camera.js": "e58b44134e2cab2dc79920791e304ccd6c7b89f0b74716290bd975212279db6a",
     "correction-dsp.js": "ad6b0fffa59734159552ef76dcb0905a4ae351bf13c0d3116ef22a740360d82f",
     "dynamics.js": "c89e3619eb8385a9a7dfd973f0cae2df206eb3bf681370e9b218e2c51d4610c7",
-    "effect-editor.js": "2cde744ecdec358e94107611a08935a7f52994901505cd1c4782644821e275fa",
-    "effects.js": "0a90f53cbf7834996bcae2efaab8d2074d9290ef546abbf6991ee3450ab0e7fe",
+    "effect-editor.js": "35156e247b880c1b475d6a421f008fd0fafec33f8f792bcd2c7d079e3bfd5528",
+    "effects.js": "aed9ca5fc69de7804e079dbeffba189f9f1908b398f6079e2d433ca8ad440eaf",
     "favicon.svg": "a47d73a2bc191373b0efe4a53b9b703a078043bc7428f415c8416205646c0e47",
     "gate-dsp.js": "43a38229adb92c97c94de4d03ef7730208665c08c2a5bb7897c1deeb51b469f9",
-    "gate-worklet.js": "3bb2bb312dc7cbed871414498d27f33ec917a93f1bbef431490ea2dc2ac42e1d",
-    "index.html": "d15972077484609c259c11155464000ffa72b97b4aa544a73812d07c4dabc8f8",
+    "gate-worklet.js": "e22241b7941f400fefa43d7ad960aad1aadbcd4cc365d9b9673f31d4103c28d5",
+    "index.html": "47aa5f0dc5599622629372bfa6739784cef888d601b809c10295f83899637cef",
+    "ladder-dsp.js": "1704349b53c3b16b0d1e5e8bbba079de097a065cb0fb1e47066e7f39f266cc93",
+    "ladder-worklet.js": "83a20079af8f3c91910b806cdec14ad395596065793ac8accff659c19cf05d54",
     "note-anchor.js": "a203a01162571945f088e96d29315b8dcff35d4db18f7f8b53dd84238706e23c",
     "pitch-dsp.js": "c2e592cc93913a586da5efb0ebfb66e4099827bd92ddd49e65d7143d2281577b",
     "pitch-worklet.js": "865ae906d3e599efd248f1620d6d33234da069d1997647d7e856d726607fa520",
-    "preset-files.js": "6e8a6c5c1b67b7d1d28b6924f91d7c6ec4d69a7700d111e29a1eacb1bacc8b7e",
-    "presets.js": "90e1a80bfd58db14593aa06f726a1386f78cc85f74484ff2956bcf2f6a6b50a5",
+    "preset-files.js": "9f00e51ab9d1e47b84e48d6fab8a54877b1171571d7433a66f8839ba028a77cc",
+    "presets.js": "b8976817ebe405ee4f9b4bfab7cbd4e6ea9944faf4f91358908ad595b316b1e9",
     "quad-cue.glb": "308099dc6a343827f8b42ce63455edf6445f3ffe8eb1f45a7ff81e198ba13bda",
     "recordings.js": "8f05fb91850245e246893de4768392f6e0e752dd80d1bce97d0999af28e18fd0",
     "scene.js": "bf7314f98edb7d0bb08f0e4bf32a16cfd78b031343db45aff0f2c25d04e0aa52",
-    "style.css": "cb6ee7b80aa3d8c202eb3daf41e15cc9473395204e1d045088e4f06a52ee5803",
+    "style.css": "3829bea1e3ee944cc72cce20a8b9e5edffb908eca563d18c34a0017a15ebbc44",
     "synth-dsp.js": "5428d875d9bb20399e65725c47238779a3d0f7d7871f529f80618f2270cd3e1f",
     "synth-worklet.js": "c5344df77c0f8a3c45ee4663e3b5df95c0bdbd2d33550476ec14c62db28ece04",
     "vendor/mediapipe/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
@@ -79,14 +83,15 @@
     "vendor/three/three.module.js": "bc0d236927f5163414e7c59a5567257dfe925f1929ce0a151ac4185dc45ca5a2"
   },
   "adaptations": [
-    "Local vendor and favicon paths for a self-contained product directory",
-    "Public home and notarized installer links"
+    "Local vendor and favicon paths",
+    "Public homepage, amp illustration and signed AU installer links"
   ],
   "publicMedia": {
     "path": "audio/weird-pretty-riff.wav",
     "verifiedPublicSource": "https://enormousbrain.com/lil-bot/amps/playground/audio/weird-pretty-riff.wav",
     "sha256": "09b646f72aecd1221d6e9b3c34e6e78610ac0647137015820c7c7919409ddca9"
   },
-  "desktopInstaller": "https://github.com/enormousbrain/audio-releases/releases/download/amp-playground-v0.1.1/Amp-Playground-0.1.1-Hard-Fuzz-macOS-AU.pkg",
-  "nativeInstallerSourceCommit": "e82c75f7e16cd008f926b46372113a61fad53186"
+  "desktopInstaller": "https://github.com/enormousbrain/audio-releases/releases/download/amp-playground-v0.1.3/Amp-Playground-0.1.3-macOS-AU.zip",
+  "nativeInstallerSourceCommit": "d2a913bca89126a0ad01099ca1b78ddb10d63b4c",
+  "desktopInstallerSha256": "01bc01fdba45842e8091a5680abaa284dae4d7b3010d3fb342f59a44a9876ffc"
 }

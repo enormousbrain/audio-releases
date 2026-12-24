@@ -1,12 +1,12 @@
 // Versioned local interchange with the native Amp Playground plug-ins.
 // Real parameter units; output level, Clean, recordings and camera stay local.
-import { normalizeEffects, normalizeOrder, DEFAULT_ORDER, DELAY_BEATS, SYNTH_WAVES } from './effects.js';
+import { normalizeEffects, normalizeOrder, DEFAULT_ORDER, DELAY_BEATS, SYNTH_WAVES, LADDER_DEFAULTS } from './effects.js';
 import { normalizeDynamics } from './dynamics.js';
 import { normalizeMode } from './effects.js';
 import { getSlotTone } from './presets.js';
 
 export const PRESET_FILE_FORMAT = 'amp-playground';
-export const PRESET_FILE_VERSION = 4;
+export const PRESET_FILE_VERSION = 5;
 export const MAX_PRESET_FILE_BYTES = 128 * 1024;
 export const MAX_PRESET_FILE_DEPTH = 16;
 export const PRESET_FILE_EXTENSIONS = Object.freeze({ preset: '.amp-preset.json', bank: '.amp-bank.json' });
@@ -43,6 +43,14 @@ const correctionFields = [
   ['correction.amount', 'correctionAmount', 0, 1, 'continuous', 1],
   ['correction.speed', 'correctionSpeed', 0.005, 0.3, 'continuous', 0.05],
 ];
+const ladderFields = [
+  ['ladder.enabled', 'ladderEnabled', 'boolean'],
+  ['ladder.resonance', 'ladderResonance', 'continuous'],
+  ['ladder.saturation', 'ladderSaturation', 'continuous'],
+  ['ladder.envelope', 'ladderEnvelope', 'continuous'],
+  ['ladder.poles', 'ladderPoles', 'choice'],
+];
+const ladderValue = (effect, field) => field === 'ladderPoles' ? Number(effect[field] === 4) : Number(effect[field]);
 const correctionNotes = ['c', 'cs', 'd', 'ds', 'e', 'f', 'fs', 'g', 'gs', 'a', 'as', 'b'];
 const preCorrectionParameterCount = 63;
 const dynamicsFields = [
@@ -68,6 +76,7 @@ export const PORTABLE_PARAMETER_SPECS = Object.freeze([
     ...correctionNotes.map(note => Object.freeze({ id: side + '.correction.note.' + note, min: 0, max: 1, kind: 'boolean' })),
   ]),
   ...['a', 'b'].map(side => Object.freeze({ id: side + '.hardfuzz.enabled', min: 0, max: 1, kind: 'boolean' })),
+  ...['a', 'b'].flatMap(side => ladderFields.map(([suffix, , kind]) => Object.freeze({ id: side + '.' + suffix, min: 0, max: 1, kind }))),
 ]);
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const fail = message => { throw new Error(message); };
@@ -88,7 +97,8 @@ function validateTone(tone, version = PRESET_FILE_VERSION) {
   const name = presetFileName(tone.name);
   const specs = version < 3
     ? PORTABLE_PARAMETER_SPECS.slice(0, preCorrectionParameterCount - (version === 1 ? 1 : 0))
-    : version === 3 ? PORTABLE_PARAMETER_SPECS.slice(0, 93) : PORTABLE_PARAMETER_SPECS;
+    : version === 3 ? PORTABLE_PARAMETER_SPECS.slice(0, 93)
+    : version === 4 ? PORTABLE_PARAMETER_SPECS.slice(0, 95) : PORTABLE_PARAMETER_SPECS;
   exactKeys(tone.parameters, specs.map(spec => spec.id), 'The sound settings');
   const parameters = {};
   for (const { id, min, max, kind } of specs) {
@@ -98,6 +108,9 @@ function validateTone(tone, version = PRESET_FILE_VERSION) {
     const epsilon = Math.max(1e-7, (max - min) * 1e-7);
     if (value < min - epsilon || value > max + epsilon) fail('The setting "' + id + '" is outside the supported range.');
     parameters[id] = Math.max(min, Math.min(max, value));
+  }
+  if (version < 5) for (const side of ['a', 'b']) {
+    for (const [suffix, field] of ladderFields) parameters[side + '.' + suffix] = ladderValue(LADDER_DEFAULTS, field);
   }
   if (version < 4) for (const side of ['a', 'b']) parameters[side + '.hardfuzz.enabled'] = 0;
   if (version === 1) parameters['tone.mode'] = 1;
@@ -113,7 +126,7 @@ function validateTone(tone, version = PRESET_FILE_VERSION) {
 export function validatePresetDocument(value) {
   exactKeys(value, ['format', 'version', 'kind', 'name', 'origin', 'tones'], 'The preset file');
   if (value.format !== PRESET_FILE_FORMAT) fail('Choose an Amp Playground preset or bank file.');
-  if (![1, 2, 3, PRESET_FILE_VERSION].includes(value.version)) fail('This preset-file version is not supported. Update Amp Playground before importing it.');
+  if (![1, 2, 3, 4, PRESET_FILE_VERSION].includes(value.version)) fail('This preset-file version is not supported. Update Amp Playground before importing it.');
   if (value.kind !== 'preset' && value.kind !== 'bank') fail('Choose a sound preset or a five-slot bank.');
   if (!origins.has(value.origin)) fail('This file has an unsupported source engine.');
   if (!Array.isArray(value.tones) || value.tones.length !== (value.kind === 'preset' ? 1 : 5)) fail(value.kind === 'preset' ? 'A preset must contain one complete sound.' : 'A bank must contain exactly five complete sounds.');
@@ -203,6 +216,7 @@ export function browserToneToPortable(tone, name = tone?.name || 'Untitled tone'
   const effects = normalizeEffects(tone.effects, tone.presetA, tone.presetB), dynamics = normalizeDynamics(tone.dynamics);
   const parameters = { morph: tone.morph };
   for (const side of ['a', 'b']) {
+    for (const [suffix, field] of ladderFields) parameters[side + '.' + suffix] = ladderValue(effects[side], field);
     parameters[side + '.hardfuzz.enabled'] = Number(effects[side].hardFuzz);
     for (const [suffix, field, , , kind] of sideFields) {
       const value = effects[side][field];
@@ -226,6 +240,10 @@ export function browserToneToPortable(tone, name = tone?.name || 'Untitled tone'
 export function portableToneToBrowser(value, id = 'user-imported') {
   const tone = validateTone(value), effects = { a: {}, b: {} }, dynamics = { gate: {}, compressor: {} };
   for (const side of ['a', 'b']) {
+    for (const [suffix, field, kind] of ladderFields) {
+      const value = tone.parameters[side + '.' + suffix];
+      effects[side][field] = kind === 'boolean' ? value === 1 : kind === 'choice' ? (value ? 4 : 2) : value;
+    }
     effects[side].hardFuzz = tone.parameters[side + '.hardfuzz.enabled'] === 1;
     for (const [suffix, field, , , kind] of sideFields) {
       const value = tone.parameters[side + '.' + suffix];
